@@ -18,6 +18,8 @@ final class Guide: UIView {
     private let shade = CAGradientLayer()
     private let name = UILabel()
     private let heading = UILabel()
+    var listening = false
+    private let audio = UILabel()
     private let transport = UILabel()
     private let pace = UILabel()
     private let row = UIStackView()
@@ -71,7 +73,10 @@ final class Guide: UIView {
             command("arrow.up.and.down", pace),
             command("playpause.fill", transport)
         ])
-        keys.spacing = 62
+        if #available(tvOS 17.0, *) {
+            keys.addArrangedSubview(command("mic.fill", audio))
+        }
+        keys.spacing = 44
         for item in [mark, titles, gap, keys] { row.addArrangedSubview(item) }
         row.alignment = .center
         row.spacing = 26
@@ -94,7 +99,12 @@ final class Guide: UIView {
         name.text = show.name
         pace.text = "Pace · " + show.pace.title
         transport.text = show.paused ? "Play" : "Pause"
-        let message = "\(show.name). Left or right changes the flame. Up or down changes pace. \(show.pace.title). Play Pause to \(show.paused ? "play" : "pause")."
+        audio.text = listening ? "Hold center to stop" : "Hold center"
+        audio.textColor = listening ? UIColor(red: 0.82, green: 1, blue: 0.4, alpha: 1) : .white
+        var message = "\(show.name). Left or right changes the flame. Up or down changes pace. \(show.pace.title). Play Pause to \(show.paused ? "play" : "pause")."
+        if #available(tvOS 17.0, *) {
+            message += listening ? " Listening. Hold center to stop." : " Hold center for room audio."
+        }
         accessibilityLabel = message
         if UIAccessibility.isVoiceOverRunning {
             UIAccessibility.post(notification: .announcement, argument: message)

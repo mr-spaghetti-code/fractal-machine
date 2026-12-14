@@ -32,5 +32,13 @@ final class RemoteTests: XCTestCase {
         remote.press(.menu)
         XCTAssertTrue(guide.waitForNonExistence(timeout: 4))
         XCTAssertEqual(app.state, .runningForeground)
+        if #available(tvOS 17.0, *) {
+            remote.press(.select, forDuration: 1.1)
+            let cancel = app.buttons["Cancel"].firstMatch
+            XCTAssertTrue(cancel.waitForExistence(timeout: 4))
+            remote.press(.menu)
+            XCTAssertTrue(cancel.waitForNonExistence(timeout: 4))
+            XCTAssertEqual(app.state, .runningForeground)
+        }
     }
 }

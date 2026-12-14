@@ -17,6 +17,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) { art?.active(true) }
+    func applicationDidEnterBackground(_ application: UIApplication) { art?.stopListening() }
     func applicationWillResignActive(_ application: UIApplication) { art?.active(false) }
 }
 
@@ -30,6 +31,9 @@ private final class Gallery: UIViewController {
     private var needsClear = true
     private var foreground = false
     private var lastArrow: (UIPress.PressType, CFTimeInterval)?
+    private var listener: Listener?
+    private var hold: DispatchWorkItem?
+    private var held = false
     private var handledMenu = false
     private let welcome: Bool
 
@@ -62,6 +66,22 @@ private final class Gallery: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
+        if #available(tvOS 17.0, *) {
+            let mic = RoomMic()
+            mic.owner = self
+            mic.changed = { [weak self] live in
+                guard let self else { return }
+                self.guide.listening = live
+                if live && self.player.paused {
+                    self.player.togglePause()
+                    self.previous = nil
+                    self.link?.isPaused = false
+                    self.updateIdleTimer()
+                }
+                if self.foreground { self.guide.show(self.player, duration: 4) }
+            }
+            listener = mic
+        }
         for layer in [renderer.view, guide] {
             layer.frame = view.bounds
             layer.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -88,6 +108,11 @@ private final class Gallery: UIViewController {
 
     func active(_ yes: Bool) {
         foreground = yes
+        if !yes {
+            hold?.cancel()
+            hold = nil
+            if listener?.live == true { stopListening() }
+        }
         previous = nil
         lastDraw = nil
         link?.invalidate()
@@ -101,6 +126,8 @@ private final class Gallery: UIViewController {
         updateIdleTimer()
     }
 
+    func stopListening() { listener?.stop() }
+
     private func updateIdleTimer() {
         UIApplication.shared.isIdleTimerDisabled = foreground && !player.paused
     }
@@ -113,9 +140,10 @@ private final class Gallery: UIViewController {
         let now = timer.timestamp
         let dt = min(0.2, now - (previous ?? now))
         previous = now
-        player.advance(seconds: dt)
+        let sound = listener?.sound ?? RoomSound()
+        player.advance(seconds: dt * (1 + Double(sound.energy) * 0.62))
         let elapsed = min(0.25, now - (lastDraw ?? now))
-        if renderer.draw(player.sample(), elapsed: elapsed, reset: needsClear) {
+        if renderer.draw(sound.illuminate(player.sample()), elapsed: elapsed, reset: needsClear) {
             lastDraw = now
             needsClear = false
             timer.isPaused = player.paused
@@ -151,6 +179,7 @@ private final class Gallery: UIViewController {
             }
         case .playPause:
             player.togglePause()
+            if player.paused { stopListening() }
             previous = nil
             lastDraw = nil
             link?.isPaused = player.paused && !needsClear
@@ -166,7 +195,18 @@ private final class Gallery: UIViewController {
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
         for press in presses {
             switch press.type {
-            case .select, .leftArrow, .rightArrow, .upArrow, .downArrow, .playPause:
+            case .select:
+                held = false
+                guard listener != nil else { break }
+                let action = DispatchWorkItem { [weak self] in
+                    guard let self else { return }
+                    self.held = true
+                    self.guide.hide()
+                    self.listener?.choose()
+                }
+                hold = action
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.72, execute: action)
+            case .leftArrow, .rightArrow, .upArrow, .downArrow, .playPause:
                 perform(press.type)
             case .menu where guide.shown:
                 handledMenu = true
@@ -176,10 +216,23 @@ private final class Gallery: UIViewController {
         }
     }
 
+    override func pressesCancelled(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        if presses.contains(where: { $0.type == .select }) {
+            hold?.cancel()
+            hold = nil
+        }
+        super.pressesCancelled(presses, with: event)
+    }
+
     override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
         for press in presses {
             switch press.type {
-            case .select, .leftArrow, .rightArrow, .upArrow, .downArrow, .playPause: break
+            case .select:
+                hold?.cancel()
+                hold = nil
+                if !held { perform(.select) }
+                held = false
+            case .leftArrow, .rightArrow, .upArrow, .downArrow, .playPause: break
             case .menu where handledMenu: handledMenu = false
             default: super.pressesEnded([press], with: event)
             }

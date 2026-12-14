@@ -118,6 +118,26 @@
 			isa = PBXBuildFile;
 			fileRef = EBC58838FB65C9863D1B4FDE;
 		};
+		9E8F19DFA64A2CE730012A6F /* RoomAnalysis.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "RoomAnalysis.swift";
+			sourceTree = "<group>";
+		};
+		5E74DF5ABFD5DD6FA1E96E03 /* RoomAnalysis.swift in build */ = {
+			isa = PBXBuildFile;
+			fileRef = 9E8F19DFA64A2CE730012A6F;
+		};
+		66DFE4FBF1E005ACA5CC1891 /* RoomMic.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "RoomMic.swift";
+			sourceTree = "<group>";
+		};
+		C912B6B1F2D85E59F8BCD95C /* RoomMic.swift in build */ = {
+			isa = PBXBuildFile;
+			fileRef = 66DFE4FBF1E005ACA5CC1891;
+		};
 		FB9EF894175C327470F768D9 /* Product */ = {
 			isa = PBXFileReference;
 			explicitFileType = "wrapper.application";
@@ -127,7 +147,7 @@
 		};
 		5E7A23CCB61CBF29E2EE1798 /* App files */ = {
 			isa = PBXGroup;
-			children = (B70EF8F287B988A45022836E, 795A02A63DC9C1E86758E98F, 259EFBE8F53FCCB6B5E4FC93, 7112BC1CD4B90666186A6593, 0A93259818C02A4E63FA24D8, 51DBC3276E5A57238D1D4EF8, CC778F756130C3B4E3637002, 9FFFA06E1A5333C8FEA57D50, 4116EE27E03230A284A1C390, 6D123AE8AB04EEE632CC6C18, 1340EF505DDDDF16749892BB, A2097F9267E0212B76D7EA45, EBC58838FB65C9863D1B4FDE, );
+			children = (B70EF8F287B988A45022836E, 795A02A63DC9C1E86758E98F, 259EFBE8F53FCCB6B5E4FC93, 7112BC1CD4B90666186A6593, 0A93259818C02A4E63FA24D8, 51DBC3276E5A57238D1D4EF8, CC778F756130C3B4E3637002, 9FFFA06E1A5333C8FEA57D50, 4116EE27E03230A284A1C390, 6D123AE8AB04EEE632CC6C18, 1340EF505DDDDF16749892BB, A2097F9267E0212B76D7EA45, EBC58838FB65C9863D1B4FDE, 9E8F19DFA64A2CE730012A6F, 66DFE4FBF1E005ACA5CC1891, );
 			path = "FractalMachineTV";
 			sourceTree = "<group>";
 		};
@@ -162,7 +182,7 @@
 		CAF85B0888D78F1F83771A07 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (684B19224C75DEAAC7C1E903, 9E2722B116FF49D0BFACB9FA, E8E5F92B825BE53217B17225, A55B32F5AB9E54EBD7254CC4, B9E8840E8B7BA6C07CF2FE8E, 3940C760379FCDB1E59B75CC, B75B0B677DBF2DEE7B727E5E, );
+			files = (684B19224C75DEAAC7C1E903, 9E2722B116FF49D0BFACB9FA, E8E5F92B825BE53217B17225, A55B32F5AB9E54EBD7254CC4, B9E8840E8B7BA6C07CF2FE8E, 3940C760379FCDB1E59B75CC, B75B0B677DBF2DEE7B727E5E, 5E74DF5ABFD5DD6FA1E96E03, C912B6B1F2D85E59F8BCD95C, );
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		CAFD6B725820BD8EFB592E21 /* Frameworks */ = {
@@ -179,12 +199,12 @@
 		};
 		6CCC433D89988F3E2859E1DB /* AppDebug */ = {
 			isa = XCBuildConfiguration;
-			buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image"; CODE_SIGN_STYLE = "Automatic"; CURRENT_PROJECT_VERSION = "1"; MARKETING_VERSION = "1.0"; GENERATE_INFOPLIST_FILE = "YES"; INFOPLIST_KEY_CFBundleDisplayName = "Fractal Machine"; INFOPLIST_KEY_UILaunchScreen_Generation = "YES"; INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = "NO"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; PRODUCT_BUNDLE_IDENTIFIER = "xyz.fractalmachine.tv"; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "appletvos appletvsimulator"; SWIFT_OBJC_BRIDGING_HEADER = "FractalMachineTV/Bridge.h"; TARGETED_DEVICE_FAMILY = "3"; };
+			buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image"; CODE_SIGN_STYLE = "Automatic"; CURRENT_PROJECT_VERSION = "1"; MARKETING_VERSION = "1.0"; GENERATE_INFOPLIST_FILE = "YES"; INFOPLIST_KEY_NSMicrophoneUsageDescription = "Let live sound shape the flames. Audio is processed on this Apple TV and never saved."; INFOPLIST_KEY_CFBundleDisplayName = "Fractal Machine"; INFOPLIST_KEY_UILaunchScreen_Generation = "YES"; INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = "NO"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; PRODUCT_BUNDLE_IDENTIFIER = "xyz.fractalmachine.tv"; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "appletvos appletvsimulator"; SWIFT_OBJC_BRIDGING_HEADER = "FractalMachineTV/Bridge.h"; TARGETED_DEVICE_FAMILY = "3"; };
 			name = "Debug";
 		};
 		60E450B27FD0D02DD5AA6B63 /* AppRelease */ = {
 			isa = XCBuildConfiguration;
-			buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image"; CODE_SIGN_STYLE = "Automatic"; CURRENT_PROJECT_VERSION = "1"; MARKETING_VERSION = "1.0"; GENERATE_INFOPLIST_FILE = "YES"; INFOPLIST_KEY_CFBundleDisplayName = "Fractal Machine"; INFOPLIST_KEY_UILaunchScreen_Generation = "YES"; INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = "NO"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; PRODUCT_BUNDLE_IDENTIFIER = "xyz.fractalmachine.tv"; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "appletvos appletvsimulator"; SWIFT_OBJC_BRIDGING_HEADER = "FractalMachineTV/Bridge.h"; TARGETED_DEVICE_FAMILY = "3"; };
+			buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image"; CODE_SIGN_STYLE = "Automatic"; CURRENT_PROJECT_VERSION = "1"; MARKETING_VERSION = "1.0"; GENERATE_INFOPLIST_FILE = "YES"; INFOPLIST_KEY_NSMicrophoneUsageDescription = "Let live sound shape the flames. Audio is processed on this Apple TV and never saved."; INFOPLIST_KEY_CFBundleDisplayName = "Fractal Machine"; INFOPLIST_KEY_UILaunchScreen_Generation = "YES"; INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = "NO"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; PRODUCT_BUNDLE_IDENTIFIER = "xyz.fractalmachine.tv"; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "appletvos appletvsimulator"; SWIFT_OBJC_BRIDGING_HEADER = "FractalMachineTV/Bridge.h"; TARGETED_DEVICE_FAMILY = "3"; };
 			name = "Release";
 		};
 		0F51AEB162181847E3A04AEF /* AppConfigurations */ = {

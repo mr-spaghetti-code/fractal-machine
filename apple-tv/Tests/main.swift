@@ -27,3 +27,23 @@ precondition(show.position == -1)
 precondition(Pace.drift.changed(by: -1) == .drift && Pace.surge.changed(by: 1) == .surge)
 precondition(Evolution(seed: 1).sample().a != Evolution(seed: 2).sample().a)
 print("Frame layout, catalog, motion, continuity, travel and pause passed.")
+
+func tone(_ hz: Float, pulsed: Bool = false) -> RoomAnalysis {
+    var analysis = RoomAnalysis()
+    let samples: [Float] = (0..<96_000).map { i in
+        let t = Float(i)/48_000
+        let level: Float = pulsed && i % 24_000 >= 4800 ? 0 : 0.12
+        return level * sin(t * hz * 2 * .pi)
+    }
+    samples.withUnsafeBufferPointer { analysis.consume($0, rate: 48_000) }
+    return analysis
+}
+let silence = tone(0), low = tone(80), high = tone(6400), drums = tone(90, pulsed: true)
+precondition(silence.sound.energy == 0 && silence.hits == 0)
+precondition(low.sound.bass > high.sound.bass * 5 && high.sound.air > low.sound.air * 5)
+precondition(drums.hits == 4 && drums.sound.beat < 0.12)
+let idle = show.sample()
+precondition(low.sound.illuminate(idle).a.motion.z > idle.a.motion.z)
+precondition(high.sound.illuminate(idle).film.z > idle.film.z)
+precondition(silence.sound.illuminate(idle).film == idle.film)
+print("Silent room, bass, treble, four kick onsets and visual response passed.")

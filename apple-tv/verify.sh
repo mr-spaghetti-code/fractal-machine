@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p build/artifacts
 xcodebuild -version
-xcrun swiftc FractalMachineTV/{Library,Evolution}.swift Tests/main.swift -o build/checks
+xcrun swiftc FractalMachineTV/{Library,Evolution,RoomAnalysis}.swift Tests/main.swift -o build/checks
 ./build/checks
 
 build_app() {
