@@ -2,6 +2,8 @@ import { asset } from '../assets'
 import { useEffect, useRef, type CSSProperties } from 'react'
 import {
   ArrowLeft,
+  ChevronDown,
+  PanelsTopLeft,
   ArrowRight,
   Infinity as Loop,
   Maximize,
@@ -31,8 +33,8 @@ function rosette(index: number) {
   const pts = []
   for (let k = 0; k <= 864; k++) {
     const t = (k * Math.PI * 2) / 864
-    const v = index >= 12 ? -0.48 : 0.0
-    const angle = t * m + twist * Math.sin(t * n)
+    const v = index >= 24 ? 0.52 : index >= 12 ? -0.48 : 0.0
+    const angle = t * m + twist * Math.sin(t * n) + (index >= 24 ? 0.28 * Math.cos(3 * t) : 0)
     const len = 21 * (1 - r * (0.5 + 0.5 * Math.cos(n * t)))
     const x = len * Math.cos(angle) + v * Math.sin(3 * t) * 5
     const y = len * Math.sin(angle) + v * Math.cos(4 * t) * 6
@@ -40,11 +42,11 @@ function rosette(index: number) {
   }
   return 'M' + pts.join('L') + 'Z'
 }
-const paths = Array.from({ length: 24 }, (_, i) => rosette(i))
+const paths = Array.from({ length: 30 }, (_, i) => rosette(i))
 function Glyph({ index }: { index: number }) {
   return (
     <svg className="glyph" viewBox="-24 -24 48 48" aria-hidden>
-      <path d={paths[index % 24]} />
+      <path d={paths[index % paths.length]} />
     </svg>
   )
 }
@@ -187,7 +189,17 @@ export function Performance({ studio: s }: { studio: Studio }) {
           Fractal Machine
         </h1>
         <nav>
-          <Sound studio={s} />
+          <div className="audio-switch">
+            <Sound studio={s} />
+            <button
+              className="sound-menu"
+              title="Choose soundtrack or input"
+              aria-label="Choose audio"
+              onClick={() => s.open('audio')}
+            >
+              <ChevronDown size={15} />
+            </button>
+          </div>
           <i className="hairline" />
           <button
             className="enter"
@@ -197,6 +209,14 @@ export function Performance({ studio: s }: { studio: Studio }) {
           >
             <SlidersVertical size={16} />
             <span>Studio</span>
+          </button>
+          <button
+            className="split-screen"
+            onClick={() => s.openController()}
+            aria-label="Open controller tab"
+            title="Open controller tab (O)"
+          >
+            <PanelsTopLeft size={17} />
           </button>
           <button
             className="expand"

@@ -1,7 +1,9 @@
 import { Gesture } from './Gesture'
 import { openMedia } from './engine/LocalMedia'
 import { Renderer, freshFrame } from './engine/Renderer'
-import { AudioInput } from './AudioInput'
+import { ShowRunner } from './ShowRunner'
+import { type MasterEffect } from './show'
+import { AudioInput, type Source } from './AudioInput'
 import {
   adjust,
   clamp,
@@ -16,7 +18,17 @@ import {
 import { download, parseSession, restore, storageKey, type Session } from './session'
 
 type Panel =
-  'media' | 'settings' | 'audio' | 'save' | 'set' | 'palette' | 'midi' | 'shortcuts' | 'output' | null
+  | 'arrangement'
+  | 'media'
+  | 'settings'
+  | 'audio'
+  | 'save'
+  | 'set'
+  | 'palette'
+  | 'midi'
+  | 'shortcuts'
+  | 'output'
+  | null
 const stamp = () => new Date().toISOString().slice(0, 19).replaceAll(':', '-')
 const other = (n: number): Side => (n === 0 ? 1 : 0)
 
@@ -26,6 +38,14 @@ export class Studio {
   set = restore()
   frame = freshFrame(this.set.deck)
   audio = new AudioInput()
+  show = new ShowRunner(this)
+  dock: 'scenes' | 'score' | 'fx' = 'scenes'
+  phoneDecks = true
+  switchDock(mode: Studio['dock']) {
+    this.phoneDecks = false
+    this.dock = mode
+    this.notify()
+  }
   panel: Panel = null
   playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   recording = false
@@ -55,8 +75,11 @@ export class Studio {
     this.notify()
   }
   async file(file: File, side = this.set.side) {
-    if (file.type.startsWith('audio/')) return this.listen(file)
+    if (file.type.startsWith('audio/') || /\.(mp3|wav|flac|aiff|ogg|m4a|aac|opus)$/i.test(file.name))
+      return this.listen(file)
     if (file.name.endsWith('.json')) return this.import(file)
+    this.show.manual()
+    this.autopilot = false
     const token = ++this.mediaToken[side]
     try {
       const source = await openMedia(file)
@@ -81,6 +104,10 @@ export class Studio {
     }
   }
   changeMode() {
+    if (this.controller) {
+      this.closeController()
+      return
+    }
     this.immersive = !this.immersive
     this.hidden = false
     this.frame.immersive = this.immersive
@@ -98,7 +125,12 @@ export class Studio {
   get destination() {
     return this.queued ?? this.set.deck[this.fading ? this.fade.to : this.frame.mix < 0.5 ? 0 : 1]
   }
+  direct(scene: Scene, beats: number) {
+    this.load(scene, other(this.dominant), true)
+    this.autoFade(true, beats)
+  }
   perform(scene: Scene) {
+    this.show.manual()
     if (this.fading) {
       this.queued = scene
       this.autopilot = false
@@ -144,6 +176,98 @@ export class Studio {
   private recorder?: MediaRecorder
   private midi?: MIDIAccess
   private anim = 0
+  controller?: Window
+  private wasArt = false
+  private driver = window as Window
+  private preview?: (now: number) => void
+  // Only the visible window should drive rAF. Keep all timestamps on the
+  // opener's clock as tabs can have different performance time origins.
+  private schedule = () => {
+    this.driver = window
+    if (document.hidden) {
+      const other = [this.controller, this.project].find((w) => w && !w.closed && !w.document.hidden)
+      if (other) this.driver = other
+    }
+    this.anim = this.driver.requestAnimationFrame(() => this.tick(performance.now()))
+  }
+  private resumeFrames = () => {
+    this.driver.cancelAnimationFrame(this.anim)
+    if (this.renderer) this.schedule()
+  }
+  mirror(master: HTMLCanvasElement, cues: HTMLCanvasElement[]) {
+    const surfaces = [master, ...cues].map((canvas, i) => {
+      canvas.width = i ? 224 : 960
+      canvas.height = i ? 126 : 540
+      return canvas.getContext('2d', { alpha: false })!
+    })
+    let prev = -100
+    this.preview = (now) => {
+      if (now - prev < 31 || !this.controller || this.controller.closed || this.controller.document.hidden)
+        return
+      prev = now
+      surfaces.forEach((ctx, i) => {
+        const src = i ? this.cues[i - 1] : this.canvas
+        if (src && src.width) ctx.drawImage(src, 0, 0, ctx.canvas.width, ctx.canvas.height)
+      })
+    }
+    this.dirty = true
+    return () => {
+      this.preview = undefined
+    }
+  }
+  openController() {
+    if (this.controller && !this.controller.closed) {
+      this.controller.focus()
+      return
+    }
+    const win = window.open('', '_blank')
+    if (!win) {
+      this.notice('Allow pop-ups to open a controller tab.')
+      return
+    }
+    const doc = win.document
+    doc.title = 'Fractal Machine • Controller'
+    const base = doc.createElement('base')
+    base.href = document.baseURI
+    doc.head.append(base)
+    document.head
+      .querySelectorAll('style,link[rel="stylesheet"],link[rel="icon"],meta[name="viewport"]')
+      .forEach((el) => doc.head.append(el.cloneNode(true)))
+    doc.body.style.background = '#101012'
+    this.controller = win
+    this.wasArt = this.immersive
+    this.frame.immersive = this.immersive = false
+    this.frame.reset = !this.playing
+    this.hidden = false
+    this.dirty = true
+    this.open(null)
+    win.addEventListener(
+      'pagehide',
+      () => {
+        if (this.controller === win) this.closeController(false)
+      },
+      { once: true },
+    )
+    doc.addEventListener('visibilitychange', this.resumeFrames)
+    this.resumeFrames()
+  }
+  closeController(close = true) {
+    const win = this.controller
+    if (!win) return
+    this.controller = undefined
+    this.learn = false
+    this.panel = null
+    this.frame.immersive = this.immersive = this.wasArt
+    this.field(0, 0, 0)
+    this.show.clearKeys()
+    this.resumeFrames()
+    if (close && !win.closed) win.close()
+  }
+  private leave = () => {
+    this.persist()
+    this.controller?.close()
+    this.project?.close()
+  }
   private last = 0
   private start = 0
   private frames = 0
@@ -154,6 +278,7 @@ export class Studio {
   private next = 0
   constructor() {
     this.frame.mix = this.set.mix
+    this.show.plan()
   }
   subscribe = (fn: () => void) => {
     this.observers.add(fn)
@@ -185,8 +310,11 @@ export class Studio {
     this.notify()
   }
   update(change: Partial<Session>) {
+    if (!change.show && change.bpm !== undefined && this.show.config.sync && this.audio.name && !this.busy)
+      change.show = { ...this.show.config, sync: false }
     this.set = { ...this.set, ...change }
     this.frame.deck = this.set.deck
+    if (change.saved || change.favorites) this.show.plan()
     this.dirty = true
     this.notify()
     clearTimeout(this.timer)
@@ -213,7 +341,7 @@ export class Studio {
         this.last = this.start = performance.now()
         this.frame.reset = this.dirty = true
         this.notify()
-        this.anim = requestAnimationFrame(this.tick)
+        this.schedule()
       } catch (e) {
         this.error = String(e)
         this.notify()
@@ -221,21 +349,23 @@ export class Studio {
     }
     const lost = (e: Event) => {
       e.preventDefault()
-      cancelAnimationFrame(this.anim)
+      this.driver.cancelAnimationFrame(this.anim)
       this.renderer = undefined
       this.error = 'Graphics context lost. Waiting for the GPU to reconnect…'
       this.notify()
     }
     canvas.addEventListener('webglcontextlost', lost)
     canvas.addEventListener('webglcontextrestored', init)
-    window.addEventListener('pagehide', this.persist)
+    window.addEventListener('pagehide', this.leave)
+    document.addEventListener('visibilitychange', this.resumeFrames)
     init()
     return () => {
       this.persist()
-      cancelAnimationFrame(this.anim)
+      this.driver.cancelAnimationFrame(this.anim)
       clearTimeout(this.timer)
       clearTimeout(this.notification)
-      window.removeEventListener('pagehide', this.persist)
+      window.removeEventListener('pagehide', this.leave)
+      document.removeEventListener('visibilitychange', this.resumeFrames)
       canvas.removeEventListener('webglcontextlost', lost)
       canvas.removeEventListener('webglcontextrestored', init)
       if (this.recording) this.recorder?.stop()
@@ -255,15 +385,16 @@ export class Studio {
     this.last = now
     const f = this.frame
     if (this.project?.closed) this.closeOutput()
+    if (this.controller?.closed) {
+      this.closeController(false)
+      return
+    }
+    this.show.advance(dt, now)
     if (this.playing) {
       this.elapsed += dt
-      f.beat += (dt * this.set.bpm) / 60
-      this.audio.measure()
-      f.bass = this.audio.bass
-      f.treble = this.audio.treble
       for (const i of sides) {
         const scene = f.deck[i]
-        f.time[i] += dt * scene.speed * 0.76
+        f.time[i] += dt * scene.speed * 0.76 * f.mod.speed
         f.angle[i] += dt * scene.spin
       }
       if (this.autopilot && !this.fading && f.beat >= this.next) {
@@ -304,6 +435,7 @@ export class Studio {
       f.mode = this.set.mode
       if (this.playing && !f.reset) this.renderer?.measure(realDt)
       this.renderer?.render(f, now)
+      this.preview?.(now)
       this.frames++
       f.reset = this.dirty = false
     }
@@ -313,7 +445,7 @@ export class Studio {
       this.frames = 0
     }
     this.meters.forEach((fn) => fn())
-    this.anim = requestAnimationFrame(this.tick)
+    this.schedule()
   }
   play() {
     this.playing = !this.playing
@@ -324,11 +456,7 @@ export class Studio {
         else v.pause()
       }
     }
-    const file = this.audio.file
-    if (file) {
-      if (this.playing) void file.play()
-      else file.pause()
-    }
+    this.audio.playback(this.playing)
     this.notify()
   }
   rewind() {
@@ -340,10 +468,14 @@ export class Studio {
     this.frame.reset = true
     for (const source of this.frame.media)
       if (source?.element instanceof HTMLVideoElement) source.element.currentTime = 0
-    if (this.audio.file) this.audio.file.currentTime = 0
-    this.cross(this.frame.mix)
+    this.audio.rewind()
+    this.show.changed()
+    this.fading = false
+    this.queued = undefined
+    this.redraw()
   }
   tap() {
+    if (this.audio.name) this.show.configure({ sync: false })
     const now = performance.now()
     if (now - this.taps.at(-1)! > 1550) this.taps = []
     this.taps.push(now)
@@ -355,7 +487,8 @@ export class Studio {
     }
     this.frame.beat = Math.ceil(this.frame.beat)
   }
-  autoFade(cycling = false) {
+  autoFade(cycling = false, beats = this.set.beats) {
+    if (!cycling) this.show.manual()
     if (this.fading) {
       this.cross(this.frame.mix)
       return
@@ -364,7 +497,7 @@ export class Studio {
     if (!cycling) this.autopilot = false
     this.fading = true
     this.fade = {
-      beats: this.set.beats,
+      beats,
       from: this.frame.mix,
       start: this.frame.beat,
       to: this.frame.mix >= 0.5 ? 0 : 1,
@@ -372,12 +505,14 @@ export class Studio {
     this.notify()
   }
   cycle() {
+    this.show.manual()
     this.autopilot = !this.autopilot
     if (!this.playing && this.autopilot) this.play()
     this.next = this.frame.beat + this.set.cycle
     this.notify()
   }
   cross(mix: number) {
+    this.show.manual()
     this.fading = this.autopilot = false
     this.queued = undefined
     this.frame.mix = clamp(mix)
@@ -404,7 +539,10 @@ export class Studio {
     return [...factory, ...this.set.saved]
   }
   load(scene: Scene, side = this.set.side, cycling = false) {
-    if (!cycling) this.autopilot = false
+    if (!cycling) {
+      this.autopilot = false
+      this.show.manual()
+    }
     if (this.frame.media[side]) this.clearMedia(side)
     this.frame.time[side] = scene.phase
     this.frame.angle[side] = 0
@@ -481,6 +619,7 @@ export class Studio {
       this.gesture = new Gesture()
       this.fading = this.autopilot = this.off = false
       this.update(next)
+      this.show.changed()
       this.open(null)
       this.notice('Opened “' + next.name + '”')
     } catch {
@@ -511,19 +650,32 @@ export class Studio {
       if (blob) download(blob, 'Fractal-' + stamp() + '.png')
     })
   }
+  cleanView() {
+    if (this.controller) return
+    if (!this.immersive) this.changeMode()
+    this.hidden = !this.hidden
+    this.notify()
+    if (this.hidden) this.notice('Double-tap the flame to show controls')
+  }
   fullscreen() {
     if (document.fullscreenElement) {
       void document.exitFullscreen()
       return
     }
-    if (!this.canvas?.requestFullscreen) {
-      this.output()
+    if (!document.fullscreenEnabled || !this.canvas?.requestFullscreen) {
+      if (this.controller) this.notice('The output tab is already clean')
+      else this.cleanView()
       return
     }
-    this.canvas.requestFullscreen().catch(() => this.notice('Full screen was blocked. Try Output.'))
+    this.canvas
+      .requestFullscreen()
+      .catch(() =>
+        this.controller ? this.notice('Double-click the output to expand it') : this.cleanView(),
+      )
   }
   output() {
     if (this.project && !this.project.closed) {
+      this.open(null)
       this.project.focus()
       return
     }
@@ -550,14 +702,28 @@ export class Studio {
     }
     doc.body.append(video)
     this.project = win
+    doc.addEventListener('visibilitychange', this.resumeFrames)
+    win.addEventListener(
+      'pagehide',
+      () => {
+        if (this.project === win) {
+          this.project = undefined
+          this.closeOutput()
+          this.resumeFrames()
+        }
+      },
+      { once: true },
+    )
+    this.resumeFrames()
     this.projection = this.dirty = true
     this.open(null)
     this.notice('Double-click the output window for full screen')
   }
   closeOutput() {
-    this.project?.close()
-    this.stream?.getTracks().forEach((t) => t.stop())
+    const win = this.project
     this.project = undefined
+    win?.close()
+    this.stream?.getTracks().forEach((t) => t.stop())
     this.projection = false
     this.notify()
   }
@@ -609,11 +775,21 @@ export class Studio {
       this.notice('Could not start video recording. Try a lower resolution.')
     }
   }
-  async listen(source: 'mic' | 'tab' | 'score' | File) {
+  async listen(source: Source) {
+    if (this.busy) return
+    if (this.recording && this.recordSound) {
+      this.notice('Finish the take before switching its audio source.')
+      return
+    }
+    this.show.cancelTransition()
+    this.autopilot = false
     this.busy = true
     this.notify()
     try {
-      await this.audio.start(source, () => this.silence())
+      await this.audio.start(source, () => this.silence(true), this.show.changed)
+      this.show.changed()
+      this.dock = 'score'
+      this.phoneDecks = false
       if (this.audio.name) {
         if (source === 'score') {
           this.frame.beat = Math.ceil(this.frame.beat)
@@ -621,10 +797,11 @@ export class Studio {
         }
         if (!this.playing) this.play()
         this.open(null)
-        if (source !== 'score') this.notice('Listening to ' + this.audio.name)
+        if (typeof source === 'object') this.notice('Playing ' + this.audio.name + ' · Analyzing locally')
       }
     } catch (e) {
       this.audio.stop()
+      this.show.changed()
       this.notice(
         e instanceof DOMException
           ? 'Audio unavailable. Check input permissions and try again.'
@@ -635,8 +812,14 @@ export class Studio {
       this.notify()
     }
   }
-  silence() {
+  silence(ended = false) {
+    if (!ended && this.recording && this.recordSound) {
+      this.notice('Finish the take before disconnecting its audio.')
+      return
+    }
+    this.show.cancelTransition()
     this.audio.stop()
+    this.show.changed()
     this.frame.bass = this.frame.treble = 0
     this.notify()
   }
@@ -665,6 +848,7 @@ export class Studio {
             } else if (!this.learn) {
               const key = this.set.mappings[id]
               if (key === 'mix') this.cross(v / 127)
+              else if (key?.startsWith('fx.')) this.show.setEffect(key.slice(3) as MasterEffect, v / 127)
               else if (key) {
                 const param = key.slice(2) as Param
                 const [, lo, hi] = parameters[param]

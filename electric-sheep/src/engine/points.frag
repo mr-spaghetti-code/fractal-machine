@@ -1,12 +1,13 @@
 #version 300 es
 precision highp float;
+uniform float dose;
 in float tint;
 in float energy;
 flat in float diameter;
 flat in vec2 axis;
 out vec4 color;
 void main(){
-  float weight=energy;
+  float weight=energy*dose;
   if(diameter>1.){
     vec2 q=gl_PointCoord-.5;
     // Normalize by the projected Gaussian area. Near splats have more

@@ -45,6 +45,24 @@ A radius-dependent rotation bends the flight path. Its amplitude is proportional
 
 The correspondence couples random addresses. It does not solve for the shortest transport. Screen, Add, Difference and Dissolve work in image space. Morph falls back to a dissolve when either source contains local media.
 
+## Six more ways to inhabit space
+
+Opaline iterates three conformal disk maps. Gold Thread carries an iterated triangular cross-section around a 2–3 torus knot and twists it seven times along the way. Light Leak rolls a contracted sinusoidal graph into a strip of shifting caustics. Monolith chooses one of twenty addresses in a cube, using eight corners and twelve edge centers. Fiddlehead chooses between a growing stem and two side branches. Redshift mixes contracting orbits and inversions, then moves the result through a complex fractional linear map. Each shares the same particle and camera pipeline, so even Monolith can turn continuously into a translucent ribbon.
+
+## Looking ahead in musical time
+
+During file playback a worker estimates an onset envelope from changes in a 512-point spectrum sampled every 10 milliseconds. It compares energy, bass, onsets and relative spectral content in neighborhoods on either side of candidate phrase boundaries. A sudden rise can send a buildup backwards as far as sixteen beats into the preceding phrase. The audible track and the map share a playhead. A seek resamples the envelopes instead of replaying missed events. The editor can regenerate the buildup and impact curves while preserving the measured energy.
+
+For each phrase the director ranks scenes against the music, the chosen treatment and the last few shots. It then schedules a fade before the boundary, shortening it to leave the previous shot room to breathe. Live input has no future samples. A running onset tracker estimates the pulse on the audio clock, and the director uses changes in energy and timbre plus a phrase timeout. Rhythmic ambiguity is real. The performer can take control at any time.
+
+The four procedural instruments generate samples inside an AudioWorklet. Drum envelopes, chord changes, pitched strikes, swing, feedback delays and section changes all derive from the sample counter. The visuals follow this clock directly. The display can miss a frame without dropping a note.
+
+## Light after the mix
+
+The master shader pipeline sits after both decks. Bright areas descend a five-level pyramid and spread back up for glow. Three horizontal passes make streaks. A pair of reduced-resolution textures carries the preceding image through a rotating, decaying transform. A final pass combines the light, bends the sampling coordinates with the beat and separates overlapping spectral bands. Moving the gesture field changes the mirror plane and the origin of the radial wave. Unused passes are skipped. Blackout bypasses the entire chain.
+
+One WebGL canvas owns the show, including when the controller lives in another tab. A reduced preview travels back to the controller, and a visible window drives animation. The renderer changes trajectory count and internal buffer resolution with hysteresis while keeping the projector and capture dimensions stable.
+
 ## How to push the idea further
 
 - **Choose correspondences by shape.** Build a small bank of representative trajectory clusters per scene. Match clusters once when cueing using position, tangent, density and color. Compare midpoint edge contrast, travel distance and the worst frame time against the current shared-address morph.

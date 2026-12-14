@@ -14,19 +14,34 @@ vec3 paint(float x){
   int i=int(x);
   return mix(ramp[i],ramp[i+1],smoothstep(0.,1.,fract(x)));
 }
+// Hardware linear taps in pairs reconstruct a cubic B-spline. Filtering
+// the histogram *before* tone mapping avoids square halos around sparse
+// strands, which are otherwise visible in the coarsest mip levels.
+vec2 soften(vec2 coord,int level){
+  vec2 size=vec2(textureSize(src,level));
+  vec2 scaled=coord*size-.5;
+  vec2 s=fract(scaled),j=floor(scaled),r=1.-s;
+  vec2 a=r*r*r/6.,d=s*s*s/6.;
+  vec2 k=a+(4.-6.*s*s+3.*s*s*s)/6.;
+  vec2 lo=(j+.5-a/k)/size;
+  vec2 hi=(j+1.5+d/(1.-k))/size;
+  float l=float(level);
+  return mix(mix(textureLod(src,hi,l).rg,textureLod(src,vec2(lo.x,hi.y),l).rg,k.x),
+    mix(textureLod(src,vec2(hi.x,lo.y),l).rg,textureLod(src,lo,l).rg,k.x),k.y);
+}
 vec3 develop(vec2 coord){
   vec2 v=textureLod(src,coord,0.).rg;
   vec2 n=textureLod(src,coord,1.).rg;
   vec2 l=textureLod(src,coord,2.4).rg;
-  vec2 m=textureLod(src,coord,3.8).rg;
-  vec2 f=textureLod(src,coord,5.2).rg;
+  vec2 m=soften(coord,4);
+  vec2 f=soften(coord,5);
   vec2 d=mix(.07*v+.33*n+.60*l,.42*v+.35*n+.23*l,density);
   float index=(d.g+.38*m.g)/max(.00001,d.r+.38*m.r);
   vec3 ink=paint(index);
   float e=exposure*norm;
   float lightness=log2(1.+max(0.,d.r*e));
   vec3 light=ink*lightness*.345 + .0072*pow(lightness,2.52);
-  light+=glow*(.35*paint(m.g/max(.0001,m.r))*log(1.+sqrt(m.r*e)*1.6)+.23*paint(f.g/max(.0001,f.r))*log(1.+sqrt(f.r*e)*1.6));
+  light+=glow*(.35*paint(m.g/max(.0001,m.r))*log(1.+sqrt(m.r*e)*1.42)+.23*paint(f.g/max(.0001,f.r))*log(1.+sqrt(f.r*e)*1.42));
   return 1.-exp(-light*1.19);
 }
 void main(){
@@ -37,8 +52,8 @@ void main(){
     float phi=abs(mod(atan(p.y,p.x)+.5*a,a)-.5*a);
     coord=.5+length(p)*vec2(cos(phi)/aspect,sin(phi));
   }
-  vec3 c=develop(coord);
-  if(shift>0.){
+  vec3 c=amount>=1.?vec3(0.):develop(coord);
+  if(shift>0.&&amount<1.){
     vec2 delta=vec2(shift*.027,0.);
     c.rb=vec2(develop(coord-delta).r,develop(coord+delta).b);
   }

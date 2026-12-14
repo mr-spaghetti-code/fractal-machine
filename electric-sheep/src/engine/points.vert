@@ -226,7 +226,7 @@ vec4 orbit(int lane,out vec2 tangent){
       p=.657*p+vec2(.47,.105*c);
       z=z*.52+.205*(k-1.);
       col=col*.76+.12*k;
-    }else{
+    }else if(family==15){
       // A twisted pair of helical contractions around a moving axis.
       float s=q<.5?-1.:1.;
       p=rot(s*.67+.41*a)*p;
@@ -234,6 +234,60 @@ vec4 orbit(int lane,out vec2 tangent){
       z=u.y*.685+.43*s;
       p=.693*vec2(p.x,u.x)+vec2(.29,-.12*s);
       col=col*.68+max(0.,s)*.32;
+    }else if(family==16){
+      // Three conformal maps of the disk form a circle packing.
+      float k=floor(3.*q);
+      const vec2 edge=vec2(2.7320508,0.);
+      p=rot(2.094395*k)*cmul(vec2(1,0)+.7320508*p,inv(edge-p));
+      col=mix(col,.5*k,.34);
+    }else if(family==17){
+      // Each address follows the torus knot, but the cross-section is
+      // itself an iterated triangular braid.
+      float k=floor(q*3.);
+      p=.46*rot(.84+.17*b)*p+.54*polar(2.094395*k);
+      col=.3*col+.35*k;
+    }else if(family==18){
+      // An oscillating strip of caustics, with a contracted sine feedback.
+      float s=q<.5?-1.:1.;
+      p.x=.5*(p.x+s);
+      p.y=.43*p.y+.43*sin(4.*p.x+a+1.25*s)+.22*sin(8.*p.x+.6*b);
+      z=.58*z+.42*col;
+      col=.62*col+.19*(s+1.);
+    }else if(family==19){
+      // Cube sponge. Twenty addresses select 8 corners or 12 edge centers.
+      float k=floor(q*20.);
+      vec3 base=2.*vec3(mod(k,2.),mod(floor(k*.5),2.),mod(floor(k*.25),2.))-1.;
+      if(k>=8.){
+        base.z=0.;
+        if(k>=16.)base=base.zxy;
+        else if(k>=12.)base=base.xzy;
+      }
+      p=p*.235+base.xy*.58;
+      z=z*.235+base.z*.42;
+      col=col*.54+k*.024;
+    }else if(family==20){
+      // A stem and two bending side shoots.
+      if(q<.728){
+        p=rot(.08*a+.048)*p*vec2(.713,.855)+vec2(0.,.158);
+        col=col*.9+.084;
+      }else{
+        float signSide=q<.864?-1.:1.;
+        p=rot(signSide*(.79+.14*b))*(p*vec2(.397,.47)+vec2(0.,.486));
+        p.y-=.81;
+        col=.49*col+.14*step(0.,signSide)+.024;
+      }
+    }else{
+      // Recursive elliptic orbits, bracketed by two spherical inversions.
+      if(q<.67){
+        p=rot(.62+.058*a)*p*.904+vec2(.19,.032*b);
+        col=col*.862+.114;
+      }else if(q<.947){
+        p=cmul(vec2(.62,.13),inv(p+vec2(1.15,.11*b)))-vec2(1.02,.055);
+        col=col*.58+.033;
+      }else{
+        p=inv(p-vec2(.43,.26))*.81;
+        col=col*.51+.16;
+      }
     }
     // A stable, signed area history. Two paths can cross in x/y and
     // still be separated by the direction of their last few turns.
@@ -242,6 +296,35 @@ vec4 orbit(int lane,out vec2 tangent){
   }
   if (family==11) p=inv(p+vec2(.05,.04))*.66;
   if (family==12) p=rot(2.5*length(p)+.2*a)*p;
+  if(family==16){
+    vec2 d=vec2(.32*b,.35*a);
+    p=cmul(p+d,inv(vec2(1.,0.)+cmul(p,d*vec2(1,-1))));
+    z=sin(length(p)*3.141593)*.52;
+    col=.5+.42*sin(col*7.+atan(p.y,p.x)+c);
+  }else if(family==17){
+    float u=3.*phase+.65*a, v=2.*phase+.3*b;
+    vec2 section=rot(7.*phase+.46*t)*p*.16+polar(u)*(.34+.08*c);
+    p=polar(v)*(.89+section.x);
+    z=section.y;
+    col=.58*col+.21+.20*cos(phase+.31*t);
+  }else if(family==18){
+    float k=phase*1.5;
+    vec2 root=p;
+    p.x=root.x*1.56+.28*sin(k+root.y*2.4);
+    p.y=root.y*.49+.19*sin(k*(1.33+.06*b)+6.*root.x+a)+.28*cos(3.8*root.x-.56*t);
+    z=.38*sin(phase+root.y*2.)+.09*b;
+    col=.48+.46*sin(k+root.y+2.8*root.x);
+  }else if(family==19){
+    p=rot(.18*b*z)*p;
+  }else if(family==20){
+    p*=vec2(1.1,1.2);
+    z=.38*sin(3.2*p.y+.52*t)*p.x;
+    col+=.15*sin(p.x*5.+p.y*2.);
+  }else if(family==21){
+    vec2 pole=vec2(.52+.15*c,.25*b);
+    p=cmul(p+pole,inv(vec2(1.,0.)+cmul(p,pole*vec2(1,-1))));
+    z=.3*col;
+  }
   float curl=.42+.18*a+.8*w;
   mat2 rotationMatrix=rot(dot(p,p)*curl+rotation);
   // Transport the orbit's last secant with the Jacobian of the swirl.

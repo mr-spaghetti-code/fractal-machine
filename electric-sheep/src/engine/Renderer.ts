@@ -1,5 +1,6 @@
 import type { LocalMedia } from './LocalMedia'
-import { program, target } from './gl'
+import { active, dry, Post, type MasterFX } from './Post'
+import { chooseDensity, program, target } from './gl'
 import pointsVert from './points.vert?raw'
 import pointsFrag from './points.frag?raw'
 import full from './full.vert?raw'
@@ -12,6 +13,8 @@ import { ramps, sides, clamp, type Scene } from '../scenes'
 
 type GL = WebGL2RenderingContext
 export type Frame = {
+  fx: MasterFX
+  mod: { speed: number; warp: number; hue: number; depth: number }
   immersive: boolean
   media: (LocalMedia | undefined)[]
   deck: [Scene, Scene]
@@ -48,6 +51,7 @@ type Bank = ReturnType<typeof bank>
 
 export class Renderer {
   private gl: GL
+  private post: Post
   private points
   private dust
   private develop
@@ -71,6 +75,8 @@ export class Renderer {
   private elapsed = 0
   private frames = 0
   private budget = 1
+  private touch = navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches
+  private weight = 1
   private height = 0
   private memory = 0
   constructor(canvas: HTMLCanvasElement, previews: HTMLCanvasElement[] = []) {
@@ -82,14 +88,10 @@ export class Renderer {
       stencil: false,
       powerPreference: 'high-performance',
     })
-    if (
-      !gl ||
-      !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))
-    ) {
-      throw Error(
-        'Fractal Machine needs WebGL 2 with floating point buffers. Enable hardware acceleration or try a different browser.',
-      )
-    }
+    if (!gl)
+      throw Error('Fractal Machine needs WebGL 2. Enable hardware acceleration or try another browser.')
+    this.weight = chooseDensity(gl)
+    if (this.touch) this.budget = 0.145
     this.gl = gl
     for (let i = 0; i < 2; i++) {
       const texture = gl.createTexture()!
@@ -109,6 +111,7 @@ export class Renderer {
     this.develop = program(gl, full, develop)
     this.decay = program(gl, full, decay)
     this.mix = program(gl, full, mix)
+    this.post = new Post(gl)
     this.cue = bank(gl, 192, 108)
     this.preview = previews.map((el) => el.getContext('2d', { alpha: false })!)
   }
@@ -120,10 +123,11 @@ export class Renderer {
     this.allocate()
   }
   private allocate() {
-    const scale = this.software ? 0.42 : this.budget < 0.29 ? 0.625 : 1
+    const scale = this.software || this.budget < 0.062 ? 0.42 : this.budget < 0.29 ? 0.625 : 1
     const h = Math.max(180, Math.round(this.height * scale))
     this.layers.forEach((l) => l.dispose())
     this.layers = [bank(this.gl, Math.round((h * 16) / 9), h)]
+    this.post.resize(this.layers[0].width, h)
     this.memory = scale
   }
   // Adapt samples, never the captured video dimensions. Use conservative
@@ -134,12 +138,16 @@ export class Renderer {
     this.frames++
     if (this.elapsed < 0.7) return
     const fps = this.frames / this.elapsed
-    if (fps < 47) this.budget = Math.max(0.024, this.budget * (fps < 35 ? 0.62 : 0.86))
-    else if (fps > 56) this.budget = Math.min(1, this.budget * 1.07)
+    if (fps < (this.touch ? 28 : 47)) this.budget = Math.max(0.024, this.budget * (fps < 35 ? 0.62 : 0.86))
+    else if (fps > (this.touch ? 49 : 56))
+      this.budget = Math.min(1, this.budget * (this.touch ? 1.17 : 1.07))
     this.frames = this.elapsed = 0
     if (
       !this.software &&
-      ((this.memory === 1 && this.budget < 0.29) || (this.memory < 1 && this.budget > 0.48))
+      ((this.memory === 1 && this.budget < 0.29) ||
+        (this.memory === 0.625 && this.budget < 0.062) ||
+        (this.memory === 0.42 && this.budget > 0.125) ||
+        (this.memory < 1 && this.budget > 0.48))
     )
       this.allocate()
   }
@@ -153,10 +161,10 @@ export class Renderer {
       const high = f.treble * s.response * 0.01
       const j = i * 4
       this.motion[j] = f.time[i]
-      this.motion[j + 1] = s.warp + 0.12 * kick + 0.09 * high + 0.12 * beat
+      this.motion[j + 1] = s.warp + f.mod.warp + 0.12 * kick + 0.09 * high + 0.12 * beat
       this.motion[j + 2] = 0.88 * s.zoom * (1 + 0.14 * kick + 0.13 * beat)
       this.motion[j + 3] = (s.angle + f.angle[i]) * rad
-      this.space[j] = s.lift * 0.01
+      this.space[j] = clamp(s.lift * 0.01 + f.mod.depth)
       this.space[j + 1] = s.yaw * rad
       this.space[j + 2] = s.pitch * rad
       this.space[j + 3] = s.splat
@@ -168,6 +176,7 @@ export class Renderer {
       this.exposures[i] =
         s.exposure * 0.0145 * (1 + kick * 0.47 + high * 0.85 + beat * 0.65) * Math.pow(s.zoom, 0.92)
     }
+    gl.uniform1f(u.dose, this.weight)
     gl.uniform4fv(u.motion, this.motion)
     gl.uniform4fv(u.space, this.space)
     gl.uniform4fv(u.view, this.view)
@@ -186,30 +195,37 @@ export class Renderer {
     const amount = 0.44 + 0.54 * Math.sqrt(tails * 0.01)
     const opaque = f.media[route]?.amount === 100
     const fade =
-      opaque || f.reset || layer.last !== route || layer === this.cue
+      this.weight < 1 || opaque || f.reset || layer.last !== route || layer === this.cue
         ? 0
         : amount ** (clamp(f.dt, 0.004, 0.1) * 60)
     gl.viewport(0, 0, width, height)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, raw.fb)
-    gl.enable(gl.BLEND)
-    if (fade) {
-      const d = this.decay()
-      gl.blendFunc(gl.ZERO, gl.SRC_ALPHA)
-      gl.uniform1f(d.decay, fade)
-      gl.drawArrays(gl.TRIANGLES, 0, 3)
-    } else gl.clear(gl.COLOR_BUFFER_BIT)
-    layer.mass = layer.mass * fade + count
-    layer.last = route
-    gl.blendFunc(gl.ONE, gl.ONE)
-    const u = this.points()
-    gl.uniform2f(u.resolution, width, height)
-    gl.uniform1i(u.route, route)
-    if (!opaque) gl.drawArrays(gl.POINTS, 0, count)
-    gl.disable(gl.BLEND)
+    if (opaque) {
+      // With a fully opaque local source, skip both the point pass and
+      // regenerating the density mipmaps. Rebuild on the next reveal.
+      layer.mass = 0
+      layer.last = -1
+    } else {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, raw.fb)
+      gl.enable(gl.BLEND)
+      if (fade) {
+        const d = this.decay()
+        gl.blendFunc(gl.ZERO, gl.SRC_ALPHA)
+        gl.uniform1f(d.decay, fade)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+      } else gl.clear(gl.COLOR_BUFFER_BIT)
+      layer.mass = layer.mass * fade + count
+      layer.last = route
+      gl.blendFunc(gl.ONE, gl.ONE)
+      const u = this.points()
+      gl.uniform2f(u.resolution, width, height)
+      gl.uniform1i(u.route, route)
+      gl.drawArrays(gl.POINTS, 0, count)
+      gl.disable(gl.BLEND)
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER, film.fb)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, raw.texture)
-    gl.generateMipmap(gl.TEXTURE_2D)
+    if (!opaque) gl.generateMipmap(gl.TEXTURE_2D)
     const v = this.develop()
     const first = ramps[a.palette],
       second = ramps[b.palette]
@@ -217,9 +233,9 @@ export class Renderer {
     gl.uniform3fv(v.ramp, this.ramp)
     gl.uniform1f(v.glow, (a.glow + (b.glow - a.glow) * t) * 0.01)
     gl.uniform1f(v.exposure, this.exposures[0] + (this.exposures[1] - this.exposures[0]) * t)
-    gl.uniform1f(v.norm, (width * height) / layer.mass)
+    gl.uniform1f(v.norm, (width * height) / (this.weight * Math.max(layer.mass, 1)))
     gl.uniform1f(v.density, clamp(layer.mass / (width * height * 6)))
-    gl.uniform1f(v.hue, (a.hue + (b.hue - a.hue) * t) * rad)
+    gl.uniform1f(v.hue, (a.hue + (b.hue - a.hue) * t + f.mod.hue) * rad)
     gl.uniform1f(v.fold, Math.round(a.fold + (b.fold - a.fold) * t))
     gl.uniform1f(v.shift, (a.shift + (b.shift - a.shift) * t) * 0.01)
     gl.uniform1f(v.aspect, width / height)
@@ -252,10 +268,19 @@ export class Renderer {
     gl.activeTexture(gl.TEXTURE0)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
-  private composite(a: Bank, b: Bank, width: number, height: number, mix = 0, mode = 0, master = 1) {
+  private composite(
+    a: Bank,
+    b: Bank,
+    width: number,
+    height: number,
+    mix = 0,
+    mode = 0,
+    master = 1,
+    framebuffer: WebGLFramebuffer | null = null,
+  ) {
     const gl = this.gl
     gl.viewport(0, 0, width, height)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer)
     const m = this.mix()
     gl.activeTexture(gl.TEXTURE1)
     gl.bindTexture(gl.TEXTURE_2D, b.film.texture)
@@ -287,27 +312,53 @@ export class Renderer {
     // before the canvas is presented or captured. No CPU pixel readback.
     if (
       this.preview.length &&
-      (frame.reset || (now - this.lastPreview > (this.software ? 200 : 85) && !frame.immersive))
+      (frame.reset ||
+        (now - this.lastPreview > (this.software || this.budget < 0.1 ? 210 : this.touch ? 145 : 85) &&
+          !frame.immersive))
     ) {
       this.lastPreview = now
       for (const i of sides) {
         const ctx = this.preview[i]
         const source = blend ? this.layers[i] : route === i ? layer : this.cue
-        if (source === this.cue) this.draw(frame, source, i, this.software ? 10000 : 65000)
+        if (source === this.cue)
+          this.draw(
+            frame,
+            source,
+            i,
+            this.software || this.budget < 0.1 ? 10000 : this.touch ? 31000 : 65000,
+          )
         const { width, height } = ctx.canvas
         this.composite(source, source, width, height)
         ctx.drawImage(this.canvas, 0, this.height - height, width, height, 0, 0, width, height)
       }
     }
-    this.composite(
-      layer,
-      blend ? this.layers[1] : layer,
-      this.canvas.width,
-      this.height,
-      blend ? frame.mix : 0,
-      frame.mode,
-      frame.master,
-    )
+    if (frame.master > 0 && active(frame.fx)) {
+      if (frame.reset) this.post.reset()
+      const source = blend ? this.post.merged() : layer.film
+      if (blend)
+        this.composite(
+          layer,
+          this.layers[1],
+          layer.width,
+          layer.height,
+          frame.mix,
+          frame.mode,
+          1,
+          source.fb,
+        )
+      this.post.draw(source, frame.fx, frame.beat, frame.dt, frame.lens)
+    } else {
+      this.post.reset()
+      this.composite(
+        layer,
+        blend ? this.layers[1] : layer,
+        this.canvas.width,
+        this.height,
+        blend ? frame.mix : 0,
+        frame.mode,
+        frame.master,
+      )
+    }
     if (frame.master > 0) {
       const gl = this.gl,
         u = this.dust()
@@ -324,6 +375,7 @@ export class Renderer {
   }
   dispose() {
     this.layers.forEach((l) => l.dispose())
+    this.post.dispose()
     this.cue.dispose()
     this.inputs.forEach((i) => this.gl.deleteTexture(i.texture))
     for (const fn of [this.dust, this.points, this.develop, this.mix, this.decay]) {
@@ -335,6 +387,8 @@ export class Renderer {
 }
 
 export const freshFrame = (deck: [Scene, Scene]): Frame => ({
+  fx: dry(),
+  mod: { speed: 1, warp: 0, hue: 0, depth: 0 },
   immersive: true,
   media: [],
   deck,

@@ -70,7 +70,7 @@ function Tempo({ studio: s }: { studio: Studio }) {
         <input
           aria-label="Tempo"
           inputMode="numeric"
-          value={value ?? s.set.bpm}
+          value={value ?? ((s.show.locked() && s.show.syncTempo) || s.set.bpm)}
           maxLength={3}
           onClick={(e) => e.currentTarget.select()}
           onChange={(e) => setValue(e.target.value.replace(/\D/g, ''))}
@@ -83,7 +83,13 @@ function Tempo({ studio: s }: { studio: Studio }) {
             else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
               e.preventDefault()
               setValue(null)
-              s.update({ bpm: clamp(s.set.bpm + (e.key === 'ArrowUp' ? 1 : -1), 40, 240) })
+              s.update({
+                bpm: clamp(
+                  ((s.show.locked() && s.show.syncTempo) || s.set.bpm) + (e.key === 'ArrowUp' ? 1 : -1),
+                  40,
+                  240,
+                ),
+              })
             }
           }}
         />
@@ -162,7 +168,7 @@ export function Header({ studio: s }: { studio: Studio }) {
           )}
         </button>
         <button
-          className={'control output ' + (s.projection ? 'on' : '')}
+          className={'control output ' + (s.projection || s.controller ? 'on' : '')}
           aria-label="Output options"
           onClick={() => s.open('output')}
         >

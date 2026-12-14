@@ -1,3 +1,4 @@
+import { defaultShow, readShow, type Automation } from './show.ts'
 import {
   adjust,
   clamp,
@@ -27,6 +28,7 @@ export type Session = {
   height: number
   mappings: Record<string, string>
   cycle: number
+  show: Automation
 }
 export const initial = (): Session => ({
   version: 1,
@@ -42,6 +44,7 @@ export const initial = (): Session => ({
   height: 720,
   mappings: {},
   cycle: 32,
+  show: defaultShow(),
 })
 function valid(value: unknown): asserts value {
   if (!value) throw Error('Invalid set')
@@ -91,7 +94,12 @@ export function parseSession(raw: string): Session {
   valid(ids.size === factory.length + saved.length)
   const mappings: Session['mappings'] = {}
   for (const [key, v] of Object.entries(s.mappings)) {
-    valid(/^\d+:\d+$/.test(key) && (v === 'mix' || paramKeys.some((k) => v === '0.' + k || v === '1.' + k)))
+    valid(
+      /^\d+:\d+$/.test(key) &&
+        (v === 'mix' ||
+          ['bloom', 'ripple', 'mirror', 'echo', 'prism', 'flare'].some((k) => v === 'fx.' + k) ||
+          paramKeys.some((k) => v === '0.' + k || v === '1.' + k)),
+    )
     mappings[key] = v
   }
   return {
@@ -102,6 +110,7 @@ export function parseSession(raw: string): Session {
     height: s.height,
     beats: s.beats,
     cycle: s.cycle,
+    show: readShow(s.show),
     bpm: clamp(number(s.bpm), 40, 240),
     mix: number(s.mix, 0, 1),
     saved,

@@ -1,6 +1,6 @@
 # Fractal Machine
 
-An instrument for live projections, audiovisual improvisation and unattended playback. The opening image is already live. Press **M** for the two-deck studio and **?** for the controls.
+[Open Fractal Machine](https://www.fractalmachine.xyz/) for live projections, audiovisual improvisation and unattended playback. The opening image is already live. Press **M** for the two-deck studio and **?** for the controls.
 
 ![Fractal Machine in performance mode](docs/performance.webp)
 
@@ -11,29 +11,51 @@ An instrument for live projections, audiovisual improvisation and unattended pla
 3. Use the glyphs or the arrow keys to move between scenes. The center glyph opens the palette. The vertical scales change flow and depth. Shift-drag to turn the cloud, Alt-drag to pan and scroll to zoom. On touchscreens, pinch and twist with two fingers.
 4. Turn on **Drift** for continuous playback. Mark two or more favorites in Studio to build a smaller rotation. Drift interval sets how long a scene holds between fades.
 5. Press **M**. Select a deck to edit it. Load scenes by clicking a thumbnail or dragging one to a deck. Selecting a deck leaves the live feed alone. Use the crossfader, **C** for a cut, or **Enter** for a timed fade. **T** taps tempo.
-6. For a show, use **Output → Open projector window**, move it to the second screen and double-click the image. Leave the control tab visible. **K** blacks out the master. **P** exports a PNG. **H** hides the performance interface. **F** opens the clean canvas full screen.
+6. Press **O** to move Studio into a controller tab. The original becomes a clean output. Keep it open. Move either tab to another display and double-click the output for full screen. Close the controller or press **O** to reunite them. To keep Studio in front and send a separate feed, use **Output → Open projector window**. **K** blacks out the master. **P** exports a PNG. **H** hides the performance interface. **F** opens the clean canvas full screen.
 
 ![Two-deck studio with live output and the scene library](docs/studio.webp)
+
+## On a phone
+
+Tap the wave to start sound. The chevron next to it opens the synths, mic and file picker. Swipe across the scene glyphs, drag either side scale, pinch to zoom, twist to rotate and double-tap the art to hide or reveal the interface. Tap **Studio** for the **Decks**, **Scenes**, **Score** and **Master FX** panels. The **8 BEATS** control arms a gesture loop. Tap it again to clear the recording. In landscape, the preview and panels sit side by side on wider phones.
+
+A single visible tab works best on phones. Desktop browsers are better for projecting, multiple windows, long recordings and MIDI. Try 540p under Output if a demanding show stutters.
+
+## Score a song
+
+![Score panel with waveform, arrangement, scene assignments and energy](docs/song.webp)
+
+Drop a song or choose **Audio → Local audio file**. It plays immediately while a worker analyzes the full arrangement locally. **Score** displays the waveform, beat ticks, energy and estimated sections. Microphone, line and shared-tab inputs use live analysis. They do not feed the speakers. Live analysis also handles tracks over 20 minutes or 250 MiB and playable files that the offline decoder cannot read.
+
+- **Sync** follows the detected tempo when confidence is high. For ambiguous beats, type a BPM or tap **T** to set the visual clock manually. Neither control changes the playback speed of the song.
+- **Auto scenes** chooses the next flame and schedules the transition to land on a musical boundary. Manual cueing, crossfading or Drift hands scene choice back to you. The intensity slider still controls the reaction to sound. Eject both local visual sources to enable automatic cues.
+- **Orbit** favors smooth movement, **Prism** brings in reflections on strong phrases and **Echo** holds light through quieter passages. Try a different treatment or favorite two or more scenes to narrow the pool. A pinned scene can appear outside the pool.
+- Drag across a file waveform to seek. Tap a section name to select it, assign a scene and use the loop icon to rehearse. Choose **Now** to follow the playhead. Under **Edit map**, jump to a time, split at the playhead, merge into the preceding section or relabel a section. Splits snap to a confident beat grid. A **Build** increases tension and a **Drop** prepares a release in the preceding section. **Restore** returns to the measured boundaries.
+- *Helix* starts with a hand-directed, editable four-part arrangement. The four procedural scores run continuously on the audio thread. Try *Slow Glass* at 72 BPM, *Arc Furnace* at 124, *Sidewalk* at 136 or *Deep Station* at 92. Adjust tone and density, then use the shuffle icon to recompose without restarting the clock.
+
+## Play the optics
+
+Hold **Z** for bloom, **X** for waves, **V** for a folding mirror, **N** for feedback, **J** for spectral dispersion and **G** for lens streaks. Touch the image while holding X or V. The waves originate at your finger and the mirror tilts with the stroke. An eight-beat gesture loop plays the same path back. The six pads under **Master FX** have the same action. Set a sustained floor with their sliders. The segmented meters show combined manual and musical amounts. Bypass removes the optical pass, and Reset FX clears the manual levels.
 
 ## Local files and recording
 
 Drop a local image or video on a deck, or open **Media**. A video loops silently. The **Media mix** slider reveals the underlying flame. Zoom, pan, spin, warp, hue, kaleidoscope, RGB split and the touch field act on the local source. Eject media to keep the flame. Cueing another scene also replaces that deck's media.
 
-Drop an audio file to loop it, or choose **Audio** for the score, a microphone, line input or shared tab audio. The audio is analyzed in the browser. Microphone and shared audio do not feed the speakers. Use the **Effects** tab to vary the response per deck. The BPM clock is independent of imported audio. Tap **T** to match a track.
+Use the **Effects** tab to adjust each deck’s audio response. The volume slider changes speaker monitoring. Connected audio is recorded before that slider.
 
 Use **Output** to choose the resolution and optionally include connected audio. Connect it before starting a take. **Rec** starts recording, then stops and downloads the clip. Keep takes within available memory. The browser buffers encoded data until stop and chooses a supported format, normally WebM. Test on the performance device before a long set.
 
-**Settings → MIDI mapping** connects to MIDI control change messages. Choose **Learn controls**, touch a highlighted parameter and move the hardware control. Click **Done** to perform. The channel and CC number map to a particular deck or the crossfader. Multiple devices sending the same channel and CC share the assignment.
+**Settings → MIDI mapping** connects to MIDI control change messages. Choose **Learn controls**, touch a highlighted parameter and move the hardware control. Click **Done** to perform. The channel and CC number map to a particular deck, the crossfader or a master effect. Multiple devices sending the same channel and CC share the assignment.
 
 ## What survives a reload
 
-The browser stores one versioned set with the two flame configurations, mixer settings, tempo, saved scenes, thumbnails, favorites and MIDI assignments. Export it from the folder menu before opening another set or moving computers. The local audio, images, videos, live inputs and gesture loop are session-only. Keep original media with your set. The portable HTML contains the built-in performance, fonts, score and scene library.
+The browser stores one versioned set with the two flame configurations, mixer settings, tempo, saved scenes, thumbnails, favorites, MIDI assignments, song-map edits, cue assignments and master effect levels. Reopen the same local file to recover its map. Matching uses a hash of the name, size and last modified time. Export it from the folder menu before opening another set or moving computers. The local audio, images, videos, live inputs and gesture loop are session-only. Keep original media with your set. The portable HTML contains the built-in performance, fonts, score and scene library.
 
 The old online gallery, database routes, GIF export and camera tracking have been retired. This build uses no accounts, backend or environment variables. Existing hosted data is untouched. Historical public scene URLs do not restore gallery records in this version.
 
 ## Running the source
 
-Use Node 22.18 or later and a current browser with hardware-accelerated WebGL 2 and floating point render targets.
+Use Node 22.18 or later and a current browser with hardware-accelerated WebGL 2. Floating-point render targets give the best detail. The low-precision fallback reduces highlight range and disables accumulation between frames. The renderer has no WebGPU dependency.
 
 ```sh
 cd electric-sheep
@@ -43,7 +65,7 @@ npm run dev
 
 | Command inside electric-sheep | Result |
 | --- | --- |
-| npm test | Preset, persistence, gesture and range checks |
+| npm test | Flames, saved sets, gesture loops, DSP, scheduling, cue editing and synthesis |
 | npm run lint | React and TypeScript lint |
 | npm run build | Type check and build static files in dist |
 | npm run preview | Serve the production build locally |

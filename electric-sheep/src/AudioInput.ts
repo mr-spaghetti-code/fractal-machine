@@ -1,7 +1,38 @@
 import { asset } from './assets'
 import { clamp } from './scenes'
 
+import { Music } from './music/Music'
+import { Generator, scores } from './sound/Generator'
+export type Source = File | 'mic' | 'tab' | 'score' | number
 export class AudioInput {
+  music = new Music()
+  generator?: Generator
+  private monitor?: GainNode
+  volume = 0.78
+  key = ''
+  get time() {
+    return this.generator?.time ?? this.file?.currentTime
+  }
+  get map() {
+    return this.generator?.map ?? this.music.map
+  }
+  volumeTo(level: number) {
+    this.volume = clamp(level)
+    if (this.monitor && this.context)
+      this.monitor.gain.setTargetAtTime(this.volume, this.context.currentTime, 0.02)
+  }
+  playback(active: boolean) {
+    if (active && this.context?.state !== 'running') void this.context?.resume()
+    if (this.file) {
+      if (active) void this.file.play()
+      else this.file.pause()
+    }
+    if (this.generator && this.context && !active) void this.context.suspend()
+  }
+  rewind() {
+    if (this.file) this.file.currentTime = 0
+    this.generator?.rewind()
+  }
   context?: AudioContext
   analyzer?: AnalyserNode
   stream?: MediaStream
@@ -14,15 +45,24 @@ export class AudioInput {
   treble = 0
   bands = new Float32Array(24)
 
-  async start(input: File | 'mic' | 'tab' | 'score', end: () => void) {
+  async start(input: Source, end: () => void, onChange: () => void) {
     this.stop()
     const serial = this.serial
     if (!window.AudioContext) throw Error('Audio analysis is unavailable in this browser.')
     const context = (this.context = new AudioContext())
-    await context.resume()
+    // Request playback during the tap itself. WebKit can drop transient
+    // user activation if we await the audio context before calling play.
+    const resumed = context.resume()
     const analyzer = (this.analyzer = context.createAnalyser())
     analyzer.fftSize = 1024
-    analyzer.smoothingTimeConstant = 0.65
+    analyzer.smoothingTimeConstant = 0.48
+    if (input !== 'mic' && input !== 'tab') {
+      this.monitor = context.createGain()
+      this.monitor.gain.value = this.volume
+      analyzer.connect(this.monitor).connect(context.destination)
+    }
+    this.key =
+      typeof input === 'object' ? input.name + '-' + input.size + '-' + input.lastModified : String(input)
     if (input === 'tab' || input === 'mic') {
       if (!navigator.mediaDevices) throw Error('Audio input requires HTTPS or localhost.')
       if (input === 'tab' && !navigator.mediaDevices.getDisplayMedia)
@@ -32,6 +72,7 @@ export class AudioInput {
             audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
           })
         : navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }))
+      await resumed
       if (serial !== this.serial) {
         source.getTracks().forEach((t) => t.stop())
         return
@@ -47,6 +88,10 @@ export class AudioInput {
       })
       context.createMediaStreamSource(source).connect(analyzer)
       this.name = input === 'mic' ? 'Microphone' : 'Shared audio'
+    } else if (typeof input === 'number') {
+      await resumed
+      this.generator = await Generator.create(context, analyzer, input)
+      this.name = scores[input].name
     } else {
       const file = (this.file = new Audio(
         input === 'score' ? asset('/helix.mp3') : URL.createObjectURL(input),
@@ -54,9 +99,9 @@ export class AudioInput {
       file.loop = true
       if (input === 'score') file.volume = 0.61
       context.createMediaElementSource(file).connect(analyzer)
-      analyzer.connect(context.destination)
-      await file.play()
+      await Promise.all([file.play(), resumed])
       this.name = input === 'score' ? 'Helix · Original score' : input.name
+      void this.music.analyze(input === 'score' ? asset('/helix.mp3') : input, onChange, file.duration)
     }
     this.recorder = context.createMediaStreamDestination()
     analyzer.connect(this.recorder)
@@ -64,6 +109,8 @@ export class AudioInput {
   measure() {
     if (!this.analyzer) return
     this.analyzer.getByteFrequencyData(this.data)
+    const signal = this.music.measure(this.analyzer, this.file?.currentTime)
+    this.generator?.update(signal)
     const d = this.data
     this.bass = clamp((d[1] + d[2] + d[3] + d[4]) / 920) ** 2
     let high = 0
@@ -75,14 +122,22 @@ export class AudioInput {
   private lastTime = -1
   strike(x: number, y: number) {
     const ac = this.context
-    if (!ac || !this.analyzer || this.name !== 'Helix · Original score' || this.file?.paused) return
+    if (
+      !ac ||
+      !this.analyzer ||
+      (!this.generator && this.name !== 'Helix · Original score') ||
+      this.file?.paused
+    )
+      return
     const notes = [0, 5, 7, 10, 12, 14, 17, 19, 22, 24, 26, 29, 31]
     const t = ac.currentTime,
       n = Math.round(clamp(x) * 12)
     if (t - this.lastTime < (this.lastNote === n ? 0.44 : 0.11)) return
     this.lastNote = n
     this.lastTime = t
-    const hz = 146.832 * Math.pow(2, notes[n] / 12)
+    const hz =
+      (this.generator ? 440 * 2 ** ((scores[this.generator.style].root + 12 - 69) / 12) : 146.832) *
+      Math.pow(2, notes[n] / 12)
     const pan = ac.createStereoPanner()
     pan.pan.value = clamp(x * 2 - 1, -1, 1)
     pan.connect(this.analyzer)
@@ -106,6 +161,10 @@ export class AudioInput {
   }
   stop() {
     this.lastTime = -1
+    this.music.stop()
+    this.generator?.close()
+    this.generator = this.monitor = undefined
+    this.key = ''
     this.serial++
     this.stream?.getTracks().forEach((t) => t.stop())
     if (this.file) {

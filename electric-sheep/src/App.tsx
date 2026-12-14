@@ -1,5 +1,18 @@
+import { createPortal } from 'react-dom'
+import { keyFx } from './show'
 import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react'
-import { Camera, CircleHelp, Expand, Infinity as Loop, Maximize, X } from 'lucide-react'
+import {
+  AudioLines,
+  LayoutGrid,
+  SlidersVertical,
+  Sparkles,
+  Camera,
+  CircleHelp,
+  Expand,
+  Infinity as Loop,
+  Maximize,
+  X,
+} from 'lucide-react'
 import { Controls } from './components/Controls'
 import { Header } from './components/Header'
 import { Mixer } from './components/Mixer'
@@ -9,7 +22,7 @@ import { Dialog } from './components/Dialog'
 import { Studio } from './Studio'
 import { clamp, factory } from './scenes'
 
-function useKeys(s: Studio) {
+function useKeys(s: Studio, host: Window) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || s.panel) return
@@ -23,10 +36,17 @@ function useKeys(s: Studio) {
         (e.target as HTMLElement).matches(':focus-visible')
       )
         return
+      const fx = keyFx[e.key.toLowerCase()]
+      if (fx) {
+        e.preventDefault()
+        if (!e.repeat) s.show.hold(fx, true)
+        return
+      }
       const commands: Record<string, () => void> = {
         ' ': () => s.play(),
         l: () => s.echo(),
         m: () => s.changeMode(),
+        o: () => (s.controller ? s.closeController() : s.openController()),
         f: () => s.fullscreen(),
         d: () => s.cycle(),
         a: () => s.select(0),
@@ -61,16 +81,28 @@ function useKeys(s: Studio) {
         else s.load(scene)
       }
     }
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  }, [s])
+    function release(e: KeyboardEvent) {
+      const fx = keyFx[e.key.toLowerCase()]
+      if (fx) s.show.hold(fx, false)
+    }
+    const reset = () => s.show.clearKeys()
+    host.addEventListener('keydown', key)
+    host.addEventListener('keyup', release)
+    host.addEventListener('blur', reset)
+    return () => {
+      host.removeEventListener('keydown', key)
+      host.removeEventListener('keyup', release)
+      host.removeEventListener('blur', reset)
+    }
+  }, [s, host])
 }
 function useGestures(s: Studio) {
+  const tap = useRef({ time: 0, x: 0, y: 0 })
   const pointers = useRef(new Map<number, number[]>())
   const drag = useRef({ x: 0, y: 0, orbit: false, pan: false, distance: 0, angle: 0 })
   const pos = (e: PointerEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
-    const fullscreen = document.fullscreenElement === e.currentTarget
+    const fullscreen = e.currentTarget.ownerDocument.fullscreenElement === e.currentTarget
     const dx = e.clientX - r.left - r.width / 2,
       dy = e.clientY - r.top - r.height / 2
     if (
@@ -131,6 +163,16 @@ function useGestures(s: Studio) {
   return {
     onPointerDown: (e: PointerEvent<HTMLCanvasElement>) => {
       if (e.button !== 0) return
+      if (e.pointerType === 'touch' && s.immersive && e.isPrimary) {
+        const { time, x, y } = tap.current
+        const now = performance.now()
+        if (time > 0 && now - time < 320 && Math.hypot(e.clientX - x, e.clientY - y) < 34) {
+          tap.current.time = 0
+          s.cleanView()
+          return
+        }
+        tap.current = { time: now, x: e.clientX, y: e.clientY }
+      } else tap.current.time = 0
       e.currentTarget.setPointerCapture(e.pointerId)
       const [x, y] = pos(e)
       drag.current = { x, y, pan: e.altKey, orbit: e.shiftKey, distance: 0, angle: 0 }
@@ -143,8 +185,8 @@ function useGestures(s: Studio) {
     onLostPointerCapture: end,
   }
 }
-export default function App() {
-  const [s] = useState(() => new Studio())
+export default function App({ remote }: { remote?: Studio }) {
+  const [s] = useState(() => remote ?? new Studio())
   useSyncExternalStore(s.subscribe, s.snapshot)
   const canvas = useRef<HTMLCanvasElement>(null)
   const cues = useRef<(HTMLCanvasElement | null)[]>([])
@@ -152,10 +194,13 @@ export default function App() {
   const app = useRef<HTMLDivElement>(null)
   const [drop, setDrop] = useState(false)
   const gestures = useGestures(s)
-  useKeys(s)
+  const split = !remote && s.controller && !s.controller.closed ? s.controller : undefined
+  useKeys(s, remote?.controller ?? window)
   useEffect(() => {
     const el = canvas.current!
-    const dispose = s.mount(el, cues.current as HTMLCanvasElement[])
+    const dispose = remote
+      ? s.mirror(el, cues.current as HTMLCanvasElement[])
+      : s.mount(el, cues.current as HTMLCanvasElement[])
     const meter = () => {
       const label = s.playing ? s.fps + ' FPS' : 'PAUSED'
       if (fps.current && fps.current.textContent !== label) fps.current.textContent = label
@@ -172,8 +217,9 @@ export default function App() {
       s.meters.delete(meter)
       el.removeEventListener('wheel', zoom)
     }
-  }, [s])
+  }, [s, remote])
   useEffect(() => {
+    if (remote) return
     let timer = 0
     const wake = () => {
       app.current?.classList.remove('idle')
@@ -193,127 +239,180 @@ export default function App() {
       window.removeEventListener('keydown', wake)
       window.removeEventListener('pointerdown', wake)
     }
-  }, [s, s.immersive, s.panel])
+  }, [s, remote, s.immersive, s.panel])
   return (
-    <div
-      ref={app}
-      className={
-        'machine side' + s.set.side + (s.immersive ? ' art' : ' studio') + (s.hidden ? ' hidden' : '')
-      }
-      onDragOver={(e) => {
-        e.preventDefault()
-        if (e.dataTransfer.types.includes('Files')) setDrop(true)
-      }}
-      onDragLeave={(e) => {
-        if (!e.relatedTarget) setDrop(false)
-      }}
-      onDropCapture={() => setDrop(false)}
-      onDrop={(e) => {
-        e.preventDefault()
-        setDrop(false)
-        const file = e.dataTransfer.files[0]
-        if (file) void s.file(file, s.immersive ? (s.frame.mix < 0.5 ? 0 : 1) : s.set.side)
-      }}
-    >
-      <Header studio={s} />
-      <main>
-        <section className="stage" aria-label="Live output">
-          <canvas
-            className="master"
-            ref={canvas}
-            {...gestures}
-            aria-label="Live fractal flame. Drag to bend light, scroll to zoom, shift-drag to orbit."
-          />
-          <div className="monitor">
-            <div className="live">
-              <i style={s.recording ? { background: '#ff6457' } : undefined} />
-              {s.recording ? 'REC' : s.playing ? 'LIVE' : 'HOLD'}
-            </div>
-            <div className="stage-tools">
+    <>
+      {split && createPortal(<App remote={s} />, split.document.body)}
+      <div
+        ref={app}
+        className={
+          'machine side' +
+          s.set.side +
+          (split ? ' art detached' : s.immersive ? ' art' : ' studio') +
+          (s.hidden ? ' hidden' : '') +
+          (s.phoneDecks ? ' decks-open' : ' dock-open')
+        }
+        onDragOver={(e) => {
+          e.preventDefault()
+          if (e.dataTransfer.types.includes('Files')) setDrop(true)
+        }}
+        onDragLeave={(e) => {
+          if (!e.relatedTarget) setDrop(false)
+        }}
+        onDropCapture={() => setDrop(false)}
+        onDrop={(e) => {
+          e.preventDefault()
+          setDrop(false)
+          const file = e.dataTransfer.files[0]
+          if (file) void s.file(file, s.immersive ? (s.frame.mix < 0.5 ? 0 : 1) : s.set.side)
+        }}
+      >
+        <Header studio={s} />
+        <main>
+          <section className="stage" aria-label="Live output">
+            <canvas
+              className="master"
+              ref={canvas}
+              {...gestures}
+              onDoubleClick={(e) => {
+                if (split || document.fullscreenElement === e.currentTarget) s.fullscreen()
+              }}
+              aria-label="Live fractal flame. Drag to bend light, scroll to zoom, shift-drag to orbit."
+            />
+            <div className="monitor">
               <button
-                onClick={() => s.cycle()}
-                className={s.autopilot ? 'lit' : ''}
-                title="Drift (D)"
-                aria-label="Drift"
+                className={'touch-loop' + (s.gesture.state !== 'off' ? ' lit' : '')}
+                aria-label="Loop gesture"
+                onClick={() => s.echo()}
               >
-                <Loop />
+                {s.gesture.state === 'armed'
+                  ? 'DRAW'
+                  : s.gesture.state === 'writing'
+                    ? 'REC'
+                    : s.gesture.state === 'loop'
+                      ? 'LOOP ×'
+                      : '8 BEATS'}
               </button>
-              <button onClick={() => s.still()} title="Save still (P)" aria-label="Save still">
-                <Camera />
-              </button>
+              <div className="live">
+                <i style={s.recording ? { background: '#ff6457' } : undefined} />
+                {s.recording ? 'REC' : s.playing ? 'LIVE' : 'HOLD'}
+              </div>
+              <div className="stage-tools">
+                <button
+                  onClick={() => s.cycle()}
+                  className={s.autopilot ? 'lit' : ''}
+                  title="Drift (D)"
+                  aria-label="Drift"
+                >
+                  <Loop />
+                </button>
+                <button onClick={() => s.still()} title="Save still (P)" aria-label="Save still">
+                  <Camera />
+                </button>
+                <button
+                  onClick={() => s.changeMode()}
+                  title={remote ? 'Return to one screen (O)' : 'Performance mode (M)'}
+                  aria-label={remote ? 'Close controller' : 'Performance mode'}
+                >
+                  <Expand />
+                </button>
+                <button onClick={() => s.fullscreen()} title="Full screen (F)" aria-label="Full screen">
+                  <Maximize />
+                </button>
+              </div>
+              <span className="metrics">
+                {Math.round((s.set.height * 16) / 9)} × {s.set.height}
+                <span ref={fps} />
+              </span>
               <button
-                onClick={() => s.changeMode()}
-                title="Performance mode (M)"
-                aria-label="Performance mode"
+                className="hint"
+                aria-label="Help"
+                title="Gestures and shortcuts"
+                onClick={() => s.open('shortcuts')}
               >
-                <Expand />
-              </button>
-              <button onClick={() => s.fullscreen()} title="Full screen (F)" aria-label="Full screen">
-                <Maximize />
+                <CircleHelp size={16} />
               </button>
             </div>
-            <span className="metrics">
-              {Math.round((s.set.height * 16) / 9)} × {s.set.height}
-              <span ref={fps} />
-            </span>
+          </section>
+          <nav className="phone-bar" aria-label="Studio panels">
             <button
-              className="hint"
-              aria-label="Help"
-              title="Gestures and shortcuts"
-              onClick={() => s.open('shortcuts')}
+              aria-pressed={s.phoneDecks}
+              onClick={() => {
+                s.phoneDecks = true
+                s.notify()
+              }}
             >
-              <CircleHelp size={16} />
+              <SlidersVertical />
+              Decks
             </button>
+            <button
+              aria-pressed={!s.phoneDecks && s.dock === 'scenes'}
+              onClick={() => s.switchDock('scenes')}
+            >
+              <LayoutGrid />
+              Scenes
+            </button>
+            <button
+              aria-pressed={!s.phoneDecks && s.dock === 'score'}
+              onClick={() => s.switchDock('score')}
+            >
+              <AudioLines />
+              Score
+            </button>
+            <button aria-pressed={!s.phoneDecks && s.dock === 'fx'} onClick={() => s.switchDock('fx')}>
+              <Sparkles />
+              Master FX
+            </button>
+          </nav>
+          <aside>
+            <Mixer studio={s} cues={cues} />
+            <Controls studio={s} />
+          </aside>
+          <Library studio={s} />
+        </main>
+        {s.immersive && <Performance studio={s} />}
+        {s.gesture.state !== 'off' && (
+          <button className="echo" onClick={() => s.echo()}>
+            <i />
+            {s.gesture.state === 'armed'
+              ? 'Drag to record 8 beats'
+              : s.gesture.state === 'writing'
+                ? 'Recording gesture'
+                : 'Gesture loop'}
+            <X size={14} />
+          </button>
+        )}
+        {s.learn && (
+          <button
+            className="learning"
+            onClick={() => {
+              s.learn = false
+              s.target = ''
+              s.notify()
+            }}
+          >
+            {s.target ? 'Move a MIDI knob for ' + s.target : 'Choose a highlighted control'} · Done{' '}
+            <X size={14} />
+          </button>
+        )}
+        {s.off && (
+          <button className="blackout" onClick={() => s.blackout()}>
+            Blackout · Restore output
+          </button>
+        )}
+        {s.error && (
+          <div className="failure" role="alert">
+            {s.error}
           </div>
-        </section>
-        <aside>
-          <Mixer studio={s} cues={cues} />
-          <Controls studio={s} />
-        </aside>
-        <Library studio={s} />
-      </main>
-      {s.immersive && <Performance studio={s} />}
-      {s.gesture.state !== 'off' && (
-        <button className="echo" onClick={() => s.echo()}>
-          <i />
-          {s.gesture.state === 'armed'
-            ? 'Drag to record 8 beats'
-            : s.gesture.state === 'writing'
-              ? 'Recording gesture'
-              : 'Gesture loop'}
-          <X size={14} />
-        </button>
-      )}
-      {s.learn && (
-        <button
-          className="learning"
-          onClick={() => {
-            s.learn = false
-            s.target = ''
-            s.notify()
-          }}
-        >
-          {s.target ? 'Move a MIDI knob for ' + s.target : 'Choose a highlighted control'} · Done{' '}
-          <X size={14} />
-        </button>
-      )}
-      {s.off && (
-        <button className="blackout" onClick={() => s.blackout()}>
-          Blackout · Restore output
-        </button>
-      )}
-      {s.error && (
-        <div className="failure" role="alert">
-          {s.error}
-        </div>
-      )}
-      {!!s.note && !s.panel && (
-        <div className="toast" role="status">
-          {s.note}
-        </div>
-      )}
-      {drop && <div className="drop">Drop local media</div>}
-      <Dialog studio={s} />
-    </div>
+        )}
+        {!!s.note && !s.panel && (
+          <div className="toast" role="status">
+            {s.note}
+          </div>
+        )}
+        {drop && <div className="drop">Drop local media</div>}
+        {!split && <Dialog studio={s} />}
+      </div>
+    </>
   )
 }

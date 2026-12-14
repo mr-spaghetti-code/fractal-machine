@@ -1,6 +1,9 @@
+import { Arrangement } from './Arrangement'
+import { scores } from '../sound/Generator'
 import { useEffect, useRef, type ChangeEvent } from 'react'
 import {
   AudioLines,
+  PanelsTopLeft,
   Check,
   ChevronRight,
   Disc,
@@ -22,6 +25,7 @@ import type { Studio } from '../Studio'
 
 const names = {
   audio: 'Audio input',
+  arrangement: 'Song map',
   settings: 'Settings',
   set: 'Performance set',
   save: 'Save scene',
@@ -32,15 +36,19 @@ const names = {
   media: 'Local media',
 }
 const keys = [
+  ['Double-tap', 'Hide or reveal the controls in art mode'],
   ['Drag', 'Bend light and play notes with Sound on'],
   ['Shift + drag', 'Orbit in 3D'],
   ['Alt + drag', 'Pan'],
-  ['Scroll / pinch', 'Zoom'],
+  ['Scroll / pinch', 'Zoom · Twist two fingers to rotate'],
   ['Drop a file', 'Use audio, video, an image or a set'],
   ['←   →', 'Morph to another scene'],
   ['Space', 'Play / pause'],
   ['M', 'Switch between art and studio'],
   ['L', 'Arm an 8-beat gesture loop / clear it'],
+  ['Drag + V / X', 'Tilt the mirror or shift the ripple center'],
+  ['O', 'Open or close the controller tab'],
+  ['Z X V N J G', 'Hold for bloom, ripple, mirror, feedback, prism or flare'],
   ['D', 'Drift through favorites or all scenes'],
   ['H / F', 'Hide interface / full screen'],
   ['A / B', 'Select deck'],
@@ -82,6 +90,7 @@ export function Dialog({ studio: s }: { studio: Studio }) {
             <X size={20} />
           </button>
         </div>
+        {page === 'arrangement' && <Arrangement studio={s} />}
         {page === 'shortcuts' && (
           <div className="help-grid">
             {keys.map(([k, action]) => (
@@ -161,13 +170,22 @@ export function Dialog({ studio: s }: { studio: Studio }) {
               {s.busy
                 ? 'Waiting for audio…'
                 : s.audio.name ||
-                  'Bass pushes the shape outward. High frequencies brighten the filaments. Adjust Audio gain in Effects.'}
+                  'Choose a score or drop a song. Studio maps the music and lets you direct each section.'}
             </p>
             <fieldset disabled={s.busy}>
               <button className="option" onClick={() => s.listen('score')}>
                 <Disc />
                 Helix · Original score
               </button>
+              <div className="sound-bank">
+                {scores.map((track, i) => (
+                  <button key={track.name} className="voice" onClick={() => s.listen(i)}>
+                    <strong>{track.name}</strong>
+                    <b>{track.bpm}</b>
+                    <small>{track.description}</small>
+                  </button>
+                ))}
+              </div>
               <label className="option">
                 <FileAudio2 />
                 Local audio file
@@ -177,10 +195,12 @@ export function Dialog({ studio: s }: { studio: Studio }) {
                 <Mic />
                 Microphone / line in
               </button>
-              <button className="option" onClick={() => s.listen('tab')}>
-                <AudioLines />
-                Shared tab audio
-              </button>
+              {navigator.mediaDevices && 'getDisplayMedia' in navigator.mediaDevices && (
+                <button className="option" onClick={() => s.listen('tab')}>
+                  <AudioLines />
+                  Shared tab audio
+                </button>
+              )}
               {s.audio.name && (
                 <button
                   className="option"
@@ -195,8 +215,8 @@ export function Dialog({ studio: s }: { studio: Studio }) {
               )}
             </fieldset>
             <p>
-              Microphone and tab audio are analyzed locally without speaker monitoring. Only the sound of a
-              shared tab is used.
+              The four synths play endlessly. Shape the sound in Studio → Score. Files stay on this device.
+              Live inputs are silent on your speakers.
             </p>
           </>
         )}
@@ -265,6 +285,17 @@ export function Dialog({ studio: s }: { studio: Studio }) {
         )}
         {page === 'output' && (
           <>
+            <button
+              className="option"
+              onClick={() => (s.controller ? s.closeController() : s.openController())}
+            >
+              <PanelsTopLeft />
+              {s.controller ? 'Return to one screen' : 'Open controller tab'}
+            </button>
+            <p>
+              Keep this tab as the clean output. Control the show from a second tab. Press O to reunite
+              them.
+            </p>
             <button className="option" onClick={() => s.output()}>
               <MonitorUp />
               {s.projection ? 'Focus' : 'Open'} projector window
