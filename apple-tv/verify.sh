@@ -39,3 +39,7 @@ if cmp -s build/artifacts/{Guide,Flame}.png; then
     echo "No motion was detected."
     exit 1
 fi
+
+xcodebuild -project FractalMachineTV.xcodeproj -scheme FractalMachineTV \
+  -destination "platform=tvOS Simulator,id=$tv" -derivedDataPath "$PWD/build" \
+  -parallel-testing-enabled NO -configuration Release test

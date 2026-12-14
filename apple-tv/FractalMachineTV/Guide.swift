@@ -29,6 +29,7 @@ final class Guide: UIView {
         alpha = 0
         isUserInteractionEnabled = false
         isAccessibilityElement = true
+        accessibilityIdentifier = "guide"
         shade.colors = [UIColor.clear.cgColor, UIColor.black.withAlphaComponent(0.56).cgColor,
                         UIColor.black.withAlphaComponent(0.84).cgColor]
         layer.addSublayer(shade)

@@ -131,15 +131,32 @@
 			path = "FractalMachineTV";
 			sourceTree = "<group>";
 		};
+		5E4785B9DE493FC1F35A89E1 /* Test bundle */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.cfbundle";
+			includeInIndex = 0;
+			path = "RemoteTests.xctest";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		E1D38B56793BCC5FF9803FD9 /* RemoteTests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Tests/RemoteTests.swift";
+			sourceTree = "<group>";
+		};
+		6A3BD20E5E255FEA65107D32 /* RemoteTests in build */ = {
+			isa = PBXBuildFile;
+			fileRef = E1D38B56793BCC5FF9803FD9;
+		};
 		4EDC8BFAFC6BD936B849F38C /* Products */ = {
 			isa = PBXGroup;
-			children = (FB9EF894175C327470F768D9, );
+			children = (FB9EF894175C327470F768D9, 5E4785B9DE493FC1F35A89E1, );
 			name = "Products";
 			sourceTree = "<group>";
 		};
 		EB814BE3CA3B78C0734C5605 /* Main */ = {
 			isa = PBXGroup;
-			children = (5E7A23CCB61CBF29E2EE1798, 4EDC8BFAFC6BD936B849F38C, );
+			children = (5E7A23CCB61CBF29E2EE1798, E1D38B56793BCC5FF9803FD9, 4EDC8BFAFC6BD936B849F38C, );
 			sourceTree = "<group>";
 		};
 		CAF85B0888D78F1F83771A07 /* Sources */ = {
@@ -187,6 +204,51 @@
 			productReference = FB9EF894175C327470F768D9;
 			productType = "com.apple.product-type.application";
 		};
+		840841C6A229F8ADC5D78649 /* Test proxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 985959785319747668373CC6;
+			proxyType = 1;
+			remoteGlobalIDString = E7AD522EA327E5BA95534EF8;
+			remoteInfo = "FractalMachineTV";
+		};
+		DA45FC5C352A560EED781701 /* Test dependency */ = {
+			isa = PBXTargetDependency;
+			target = E7AD522EA327E5BA95534EF8;
+			targetProxy = 840841C6A229F8ADC5D78649;
+		};
+		556366A9DF69017FA0D0D086 /* TestsDebug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = { GENERATE_INFOPLIST_FILE = "YES"; PRODUCT_BUNDLE_IDENTIFIER = "xyz.fractalmachine.tv.uitests"; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "appletvos appletvsimulator"; TEST_TARGET_NAME = "FractalMachineTV"; TARGETED_DEVICE_FAMILY = "3"; };
+			name = "Debug";
+		};
+		DEDA9D104CA7C0AEA04B3F19 /* TestsRelease */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = { GENERATE_INFOPLIST_FILE = "YES"; PRODUCT_BUNDLE_IDENTIFIER = "xyz.fractalmachine.tv.uitests"; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "appletvos appletvsimulator"; TEST_TARGET_NAME = "FractalMachineTV"; TARGETED_DEVICE_FAMILY = "3"; };
+			name = "Release";
+		};
+		79E95EC69A9041F6134C27E9 /* TestsConfigurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (556366A9DF69017FA0D0D086, DEDA9D104CA7C0AEA04B3F19, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release";
+		};
+		89479D74B9C5EF1D777E82D3 /* UI sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (6A3BD20E5E255FEA65107D32, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6B6C959AC82C8D3F0111FBFB /* UI tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 79E95EC69A9041F6134C27E9;
+			buildPhases = (89479D74B9C5EF1D777E82D3, );
+			buildRules = ();
+			dependencies = (DA45FC5C352A560EED781701, );
+			name = "RemoteTests";
+			productName = "RemoteTests";
+			productReference = 5E4785B9DE493FC1F35A89E1;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		433548979C024CC63B5F3B8D /* ProjectDebug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = { CLANG_ENABLE_MODULES = "YES"; CLANG_CXX_LANGUAGE_STANDARD = "c++17"; CLANG_ENABLE_OBJC_ARC = "YES"; SDKROOT = "appletvos"; TVOS_DEPLOYMENT_TARGET = "16.0"; SWIFT_VERSION = "5.0"; ENABLE_USER_SCRIPT_SANDBOXING = "YES"; MTL_FAST_MATH = "YES"; GCC_OPTIMIZATION_LEVEL = "3"; DEBUG_INFORMATION_FORMAT = "dwarf"; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_COMPILATION_MODE = "incremental"; };
@@ -215,7 +277,7 @@
 			productRefGroup = 4EDC8BFAFC6BD936B849F38C;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = (E7AD522EA327E5BA95534EF8, );
+			targets = (E7AD522EA327E5BA95534EF8, 6B6C959AC82C8D3F0111FBFB, );
 		};
 	};
 	rootObject = 985959785319747668373CC6;
