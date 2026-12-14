@@ -1,3 +1,4 @@
+import { guideURL } from '../assets'
 import { Arrangement } from './Arrangement'
 import { scores } from '../sound/Generator'
 import { useEffect, useRef, type ChangeEvent } from 'react'
@@ -95,6 +96,9 @@ export function Dialog({ studio: s }: { studio: Studio }) {
         {page === 'arrangement' && <Arrangement studio={s} />}
         {page === 'shortcuts' && (
           <div className="help-grid">
+            <a className="guide-link" href={guideURL} target="_blank" rel="noopener">
+              Field guide to fractal flames, music and live projection ↗
+            </a>
             {keys.map(([k, action]) => (
               <div key={k}>
                 <kbd>{k}</kbd>

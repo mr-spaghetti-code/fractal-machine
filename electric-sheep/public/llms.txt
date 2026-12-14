@@ -1,0 +1,23 @@
+# Fractal Machine
+
+> Fractal Machine is a free browser instrument for evolving fractal flames, music visualization and live VJ projection. No sign-in is required. It uses WebGL 2 and Web Audio. The guides below are static HTML and work without JavaScript.
+
+## Play and learn
+
+- [Open Fractal Machine](https://www.fractalmachine.xyz/): The interactive app starts in silent Evolve mode. Press M to switch to Studio and ? for shortcuts.
+- [Watch the demo](https://www.fractalmachine.xyz/demo/): See the visual instrument and live controls in action.
+- [Fractal flames and ambient visuals](https://www.fractalmachine.xyz/guide/): Start an unattended sequence, shape a flame on a phone or desktop and explore how the particles morph.
+- [Music visualizer](https://www.fractalmachine.xyz/guide/music-visualizer/): Analyze a local song, connect live audio, edit musical sections and adjust beat effects.
+- [Live VJ guide](https://www.fractalmachine.xyz/guide/live-vj/): Mix two decks, use local video, send a clean feed to a projector, map MIDI and record a set.
+
+## Practical limits
+
+- Local files stay in the browser. Exported sets reference settings, not media. Keep original media with your set.
+- The browser analyzes supported songs up to 20 minutes and 250 MiB in advance. Longer or larger files use live analysis.
+- MIDI, tab capture, recording formats and multiple windows depend on the browser and device. Use a desktop for a projector setup.
+- Fractal Machine was inspired by Electric Sheep and Scott Draves' fractal flames. It generates the artwork on the local GPU.
+
+## Technical notes
+
+- [Source and setup](https://github.com/mr-spaghetti-code/fractal-machine)
+- [Renderer and signal analysis](https://github.com/mr-spaghetti-code/fractal-machine/blob/main/INSTRUMENT.md)

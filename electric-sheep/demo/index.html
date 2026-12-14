@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0f1012">
+    <title>Fractal Machine demo — A live VJ set in two minutes</title>
+    <meta name="description" content="Watch Fractal Machine turn a local track into a live visual set. Jump to song analysis, flame morphs, 3D particles, video mixing, recording or projection.">
+    <link rel="icon" type="image/svg+xml" href="/mark.svg">
+    <link rel="canonical" href="https://www.fractalmachine.xyz/demo/">
+    <link rel="stylesheet" href="/guide/guide.css">
+    <link rel="stylesheet" href="./film.css">
+    <meta name="robots" content="max-image-preview:large, max-video-preview:-1">
+    <meta property="og:type" content="video.other">
+    <meta property="og:site_name" content="Fractal Machine">
+    <meta property="og:title" content="A live VJ set in two minutes">
+    <meta property="og:description" content="See the fractal flames, music visualizer and two-deck VJ mixer in action.">
+    <meta property="og:image" content="https://www.fractalmachine.xyz/demo/cover.jpg">
+    <meta property="og:image:alt" content="A performer cues Cryosphere while Opaline fills the projection in Fractal Machine.">
+    <meta property="og:url" content="https://www.fractalmachine.xyz/demo/">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "@id": "https://www.fractalmachine.xyz/demo/#film",
+        "name": "Fractal Machine demo — A live VJ set in two minutes",
+        "description": "A performance recorded in Fractal Machine, from silent generative fractals to a two-deck mix driven by a 136 BPM track. Watch the performer assign scene cues, mix video with particles and send a clean output to a second screen.",
+        "thumbnailUrl": "https://www.fractalmachine.xyz/demo/cover.jpg",
+        "contentUrl": "https://www.fractalmachine.xyz/demo/fractal-machine.mp4",
+        "uploadDate": "2026-12-13T23:37:00-05:00",
+        "duration": "PT2M",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "about": {"@id":"https://www.fractalmachine.xyz/#app"},
+        "hasPart": [
+          {"@type":"Clip","name":"Evolving fractal flames","startOffset":0,"endOffset":13,"url":"https://www.fractalmachine.xyz/demo/?t=0"},
+          {"@type":"Clip","name":"Map the song and cue a drop","startOffset":13,"endOffset":32,"url":"https://www.fractalmachine.xyz/demo/?t=13"},
+          {"@type":"Clip","name":"Mix two visual decks","startOffset":32,"endOffset":47,"url":"https://www.fractalmachine.xyz/demo/?t=32"},
+          {"@type":"Clip","name":"Orbit 3D particles and loop gestures","startOffset":47,"endOffset":72,"url":"https://www.fractalmachine.xyz/demo/?t=47"},
+          {"@type":"Clip","name":"Blend a local video","startOffset":72,"endOffset":87,"url":"https://www.fractalmachine.xyz/demo/?t=72"},
+          {"@type":"Clip","name":"Record the clean feed","startOffset":87,"endOffset":94,"url":"https://www.fractalmachine.xyz/demo/?t=87"},
+          {"@type":"Clip","name":"Project on a second screen","startOffset":94,"endOffset":120,"url":"https://www.fractalmachine.xyz/demo/?t=94"}
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="/"><img src="/mark.svg" width="40" height="40" alt="">Fractal Machine</a>
+      <a href="/" class="cta">Play now ↗</a>
+    </header>
+    <main>
+      <p class="chapter"><a href="/guide/">Field guide</a> <span> / </span> Performance film</p>
+      <h1>A live VJ set in two minutes</h1>
+      <div class="screening">
+        <div class="reel" id="film">
+          <video width="1280" height="720" controls playsinline preload="none" aria-label="Fractal Machine performance demo" poster="/demo/cover.jpg" src="/demo/fractal-machine.mp4">
+            <track kind="captions" srclang="en" label="English" src="/demo/captions.vtt">
+            <a href="/demo/fractal-machine.mp4">Download the film</a>
+          </video>
+          <button hidden aria-label="Play the demo"><svg viewBox="0 0 24 24" aria-hidden="true" width="32" height="32"><path d="M6 3v18l16-9Z" fill="currentColor"/></svg></button>
+        </div>
+        <nav aria-label="Video chapters" class="cuts">
+          <a href="?t=0#film"><time datetime="PT0S">00:00</time>Evolving fractal flames</a>
+          <a href="?t=13#film"><time datetime="PT13S">00:13</time>Map the song and cue a drop</a>
+          <a href="?t=32#film"><time datetime="PT32S">00:32</time>Mix two visual decks</a>
+          <a href="?t=47#film"><time datetime="PT47S">00:47</time>Orbit 3D particles and loop gestures</a>
+          <a href="?t=72#film"><time datetime="PT72S">01:12</time>Blend a local video</a>
+          <a href="?t=87#film"><time datetime="PT87S">01:27</time>Record the clean feed</a>
+          <a href="?t=94#film"><time datetime="PT94S">01:34</time>Project on a second screen</a>
+        </nav>
+      </div>
+      <p class="film-note">The visuals begin in silent Evolve mode. Then a 136 BPM track called <em>Night Signal</em> takes over. Watch the first drop at 00:26, when the song map brings Opaline into view. At 01:38 you can see what the performer controls and what the audience sees, side by side.</p>
+      <p class="film-note">To try it yourself, <a href="/guide/music-visualizer/">map a track</a> or <a href="/guide/live-vj/">set up a projector</a>. The film includes flashes and fast motion.</p>
+    </main>
+    <footer><a href="/">Open Fractal Machine ↗</a><a href="/guide/">Field guide</a></footer>
+    <script type="module" src="./film.js"></script>
+  </body>
+</html>
