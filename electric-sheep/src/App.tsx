@@ -225,12 +225,12 @@ export default function App({ remote }: { remote?: Studio }) {
     const wake = () => {
       app.current?.classList.remove('idle')
       clearTimeout(timer)
-      if (s.immersive && !s.panel)
+      if (s.immersive && s.playing && !s.panel)
         timer = window.setTimeout(() => {
           app.current?.classList.add('idle')
         }, 8500)
     }
-    app.current?.classList.remove('idle')
+    wake()
     window.addEventListener('pointermove', wake)
     window.addEventListener('keydown', wake)
     window.addEventListener('pointerdown', wake)
@@ -240,7 +240,7 @@ export default function App({ remote }: { remote?: Studio }) {
       window.removeEventListener('keydown', wake)
       window.removeEventListener('pointerdown', wake)
     }
-  }, [s, remote, s.immersive, s.panel])
+  }, [s, remote, s.immersive, s.panel, s.playing])
   return (
     <>
       {split && createPortal(<App remote={s} />, split.document.body)}

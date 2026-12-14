@@ -525,9 +525,12 @@ h2 svg {
   cursor: ns-resize;
   touch-action: none;
 }
-.art.idle .performance:not(:focus-within) {
-  opacity: 0.14;
+.art.idle .performance:not(:has(:focus-visible)) {
+  opacity: 0;
   transition: opacity 2s;
+}
+.art.idle .performance :is(button, .rail) {
+  pointer-events: none;
 }
 .art .performance.clean {
   opacity: 0;
@@ -2144,13 +2147,6 @@ fieldset {
 .art .echo {
   top: 13%;
 }
-.art.idle .performance {
-  opacity: 0.12;
-  transition: opacity 2s;
-}
-.art.idle.hidden .performance {
-  opacity: 0;
-}
 @media (min-width: 761px) and (max-width: 850px) {
   .live-actions {
     gap: 11px;
@@ -2162,11 +2158,6 @@ fieldset {
 @media (min-height: 851px) and (max-height: 885px) {
   .studio {
     --pad: 15px;
-  }
-}
-@media (hover: none) {
-  .art.idle .performance {
-    opacity: 0.6;
   }
 }
 .art .toast {

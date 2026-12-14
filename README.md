@@ -1,6 +1,6 @@
 # Fractal Machine
 
-[Open Fractal Machine](https://www.fractalmachine.xyz/) for live projections, audiovisual improvisation and unattended playback. The opening image is already live. Press **M** for the two-deck studio and **?** for the controls.
+[Open Fractal Machine](https://www.fractalmachine.xyz/) for live projections, audiovisual improvisation and unattended playback. Evolve starts silently as soon as you open the app. Leave it alone and the controls fade out. Move the pointer or touch the screen to bring them back. With reduced motion enabled, press Play to begin. Press **M** for the two-deck studio and **?** for the controls.
 
 ![Fractal Machine in performance mode](docs/performance.webp)
 
@@ -9,7 +9,7 @@
 1. Click the waveform to hear *Helix*, a 16-bar score at 120 BPM. Draw through the image. Horizontal movement picks pitches, height changes the strike and pressure changes the bend on supported pens.
 2. Press **L**. The next stroke starts an eight-beat recording. When it repeats, drag over it to take control. Press **L** again to clear the loop.
 3. Use the glyphs or the arrow keys to move between scenes. The center glyph opens the palette. The vertical scales change flow and depth. Shift-drag to turn the cloud, Alt-drag to pan and scroll to zoom. On touchscreens, pinch and twist with two fingers.
-4. Tap **Evolve** or press **E**. The flame starts to change on its own. Open the chevron beside Evolve to set generation length, variation and beat accents. Press **D** for the original ordered Drift.
+4. Tap **Evolve** or press **E** to stop or restart continuous evolution. Open the chevron beside Evolve to set generation length, variation and beat accents. Press **D** for the original ordered Drift.
 5. Press **M**. Select a deck to edit it. Load scenes by clicking a thumbnail or dragging one to a deck. Selecting a deck leaves the live feed alone. Use the crossfader, **C** for a cut, or **Enter** for a timed fade. **T** taps tempo.
 6. Press **O** to move Studio into a controller tab. The original becomes a clean output. Keep it open. Move either tab to another display and double-click the output for full screen. Close the controller or press **O** to reunite them. To keep Studio in front and send a separate feed, use **Output → Open projector window**. **K** blacks out the master. **P** exports a PNG. **H** hides the performance interface. **F** opens the clean canvas full screen.
 
@@ -59,7 +59,7 @@ Use **Output** to choose the resolution and optionally include connected audio. 
 
 ## What survives a reload
 
-The browser stores one versioned set with the two flame configurations, mixer settings, tempo, saved scenes, thumbnails, favorites, MIDI assignments, song-map edits, cue assignments and master effect levels. Reopen the same local file to recover its map. Matching uses a hash of the name, size and last modified time. Export it from the folder menu before opening another set or moving computers. The local audio, images, videos, live inputs and gesture loop are session-only. Keep original media with your set. The portable HTML contains the built-in performance, fonts, score and scene library.
+Unattended evolution leaves your last manual deck mix intact on disk. The browser stores one versioned set with the two flame configurations, mixer settings, tempo, saved scenes, thumbnails, favorites, MIDI assignments, song-map edits, cue assignments and master effect levels. Reopen the same local file to recover its map. Matching uses a hash of the name, size and last modified time. Export it from the folder menu before opening another set or moving computers. The local audio, images, videos, live inputs and gesture loop are session-only. Keep original media with your set. The portable HTML contains the built-in performance, fonts, score and scene library.
 
 The old online gallery, database routes, GIF export and camera tracking have been retired. This build uses no accounts, backend or environment variables. Existing hosted data is untouched. Historical public scene URLs do not restore gallery records in this version.
 

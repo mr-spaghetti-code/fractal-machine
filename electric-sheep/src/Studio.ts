@@ -59,8 +59,15 @@ export class Studio {
   elapsed = 0
   fps = 0
   autopilot = false
-  evolving = false
+  evolving = true
   generation = 0
+  // A screensaver session can run for days. Keep the user's last mix on disk
+  // until they take control, even when they change settings or save a flame.
+  private openingMix: Pick<Session, 'deck' | 'mix' | 'side'> | undefined = {
+    deck: this.set.deck,
+    mix: this.set.mix,
+    side: this.set.side,
+  }
   private growth = new Evolution()
   private animated = false
   projection = false
@@ -333,6 +340,8 @@ export class Studio {
     if (change.saved || change.favorites) this.show.plan()
     this.dirty = true
     this.notify()
+    if (this.openingMix && Object.keys(change).every((k) => k === 'deck' || k === 'side' || k === 'mix'))
+      return
     clearTimeout(this.timer)
     this.saved = false
     this.timer = window.setTimeout(this.persist, 350)
@@ -340,7 +349,7 @@ export class Studio {
   private persist = () => {
     if (this.saved) return
     try {
-      localStorage.setItem(storageKey, JSON.stringify(this.set))
+      localStorage.setItem(storageKey, JSON.stringify({ ...this.set, ...this.openingMix }))
       this.saved = true
     } catch {
       this.notice('Storage is full. Export your set to keep these changes.')
@@ -413,11 +422,11 @@ export class Studio {
     if (this.playing) {
       this.growth.advance(dt, this.show.syncTempo || this.set.bpm, amount, settings.period)
       if (this.evolving && !this.fading && !f.media.some(Boolean)) {
+        this.generation++
         if (f.mix === 0 || f.mix === 1) {
           const fav = this.set.favorites
           const pool = this.library.filter((scene) => fav.length < 2 || fav.includes(scene.id))
           const branch = this.growth.breed(this.live, pool, settings.variation)
-          this.generation++
           this.load(branch, other(this.dominant), true)
         }
         this.autoFade(true, this.growth.duration(settings.period))
@@ -559,6 +568,7 @@ export class Studio {
   stopEvolution() {
     if (!this.evolving) return
     this.evolving = false
+    this.openingMix = undefined
     // Honor an incoming manual cue promptly without jumping the fader.
     if (this.fading) {
       const fraction = clamp((this.frame.beat - this.fade.start) / this.fade.beats)
@@ -686,6 +696,7 @@ export class Studio {
       this.frame.mix = next.mix
       this.queued = undefined
       this.gesture = new Gesture()
+      this.openingMix = undefined
       this.fading = this.autopilot = this.evolving = this.off = false
       this.growth = new Evolution()
       this.update(next)

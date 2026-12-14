@@ -111,7 +111,10 @@ function Sound({ studio: s }: { studio: Studio }) {
         {[3, 5, 9, 4, 12, 17, 7, 4, 8, 13, 5, 9, 5, 3, 4].map((height, i) => (
           <i
             key={i}
-            style={{ height: s.audio.name ? 18 : height, transform: s.audio.name ? undefined : 'none' }}
+            style={{
+              height: s.audio.name ? 18 : height,
+              transform: s.audio.name ? undefined : 'none',
+            }}
           />
         ))}
       </div>
@@ -254,7 +257,7 @@ export function Performance({ studio: s }: { studio: Studio }) {
             <button
               className={'drift ' + (s.evolving || s.autopilot ? 'lit' : '')}
               aria-pressed={s.evolving || s.autopilot}
-              title={s.autopilot ? 'Stop Drift (D)' : 'Continuously evolve the flame (E)'}
+              title={s.autopilot ? 'Stop Drift (D)' : s.evolving ? 'Stop evolving (E)' : 'Start evolving (E)'}
               onClick={() => (s.autopilot ? s.cycle() : s.evolve())}
             >
               <Loop size={23} />
