@@ -44,7 +44,7 @@ final class RoomMic: NSObject, Listener, AVContinuityDevicePickerViewControllerD
     private let session = AVAudioSession.sharedInstance()
     private var engine: AVAudioEngine?
     private var meter: Meter?
-    private var selected: AVContinuityDevice?
+    private var selectedIDs: Set<String>?
     private var activePort: String?
     private var task: Task<Void, Never>?
     private var activeSession = false
@@ -110,12 +110,13 @@ final class RoomMic: NSObject, Listener, AVContinuityDevicePickerViewControllerD
     // Serialize all route changes with the play/pause and background handlers.
     nonisolated func continuityDevicePicker(_ picker: AVContinuityDevicePickerViewController,
                                             didConnect device: AVContinuityDevice) {
-        DispatchQueue.main.async { [weak self] in self?.connected(device) }
+        let ids = Set(device.audioSessionInputs.map(\.uid))
+        DispatchQueue.main.async { [weak self] in self?.connected(ids) }
     }
 
-    private func connected(_ device: AVContinuityDevice) {
+    private func connected(_ ids: Set<String>) {
         guard owner?.viewIfLoaded?.window != nil else { return }
-        selected = device
+        selectedIDs = ids
         task = Task { [weak self] in
             await self?.waitForDismissal()
             if !Task.isCancelled { await self?.start() }
@@ -134,9 +135,12 @@ final class RoomMic: NSObject, Listener, AVContinuityDevicePickerViewControllerD
             for _ in 0..<50 {
                 if Task.isCancelled { return }
                 let inputs = session.availableInputs ?? []
-                if let selected {
-                    let ids = selected.audioSessionInputs.map(\.uid)
-                    chosen = inputs.first { ids.contains($0.uid) }
+                if let ids = selectedIDs {
+                    // tvOS supports a single Continuity source at a time. If
+                    // the picker had no ports yet, wait for that type of input.
+                    chosen = inputs.first { port in
+                        ids.isEmpty ? port.portType == .continuityMicrophone : ids.contains(port.uid)
+                    }
                 } else {
                     chosen = inputs.first
                 }
@@ -208,7 +212,7 @@ final class RoomMic: NSObject, Listener, AVContinuityDevicePickerViewControllerD
         engine?.inputNode.removeTap(onBus: 0)
         engine = nil
         meter = nil
-        selected = nil
+        selectedIDs = nil
         activePort = nil
         if activeSession { try? session.setActive(false, options: .notifyOthersOnDeactivation) }
         activeSession = false
