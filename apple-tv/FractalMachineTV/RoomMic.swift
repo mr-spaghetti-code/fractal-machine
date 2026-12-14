@@ -106,8 +106,15 @@ final class RoomMic: NSObject, Listener, AVContinuityDevicePickerViewControllerD
         }
     }
 
-    func continuityDevicePicker(_ picker: AVContinuityDevicePickerViewController,
-                                didConnect device: AVContinuityDevice) {
+    // AVKit and route notifications may call us outside the main actor.
+    // Serialize all route changes with the play/pause and background handlers.
+    nonisolated func continuityDevicePicker(_ picker: AVContinuityDevicePickerViewController,
+                                            didConnect device: AVContinuityDevice) {
+        DispatchQueue.main.async { [weak self] in self?.connected(device) }
+    }
+
+    private func connected(_ device: AVContinuityDevice) {
+        guard owner?.viewIfLoaded?.window != nil else { return }
         selected = device
         task = Task { [weak self] in
             await self?.waitForDismissal()
@@ -180,10 +187,17 @@ final class RoomMic: NSObject, Listener, AVContinuityDevicePickerViewControllerD
         }
     }
 
-    @objc private func checkRoute() {
-        if live && !session.currentRoute.inputs.contains(where: { $0.uid == activePort }) { stop() }
+    @objc nonisolated private func checkRoute() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.live else { return }
+            if !self.session.currentRoute.inputs.contains(where: { $0.uid == self.activePort }) {
+                self.stop()
+            }
+        }
     }
-    @objc private func interrupted() { stop() }
+    @objc nonisolated private func interrupted() {
+        DispatchQueue.main.async { [weak self] in self?.stop() }
+    }
 
     func stop() {
         let wasLive = live

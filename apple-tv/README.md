@@ -1,6 +1,6 @@
 # Fractal Machine for Apple TV
 
-A silent, continuously changing light sculpture for tvOS 16 and later. Open it and let it run. Helix Bloom is the first image on a new installation. Every subsequent cold start takes a different path through the flames.
+A continuously changing light sculpture for tvOS 16 and later. Open it and let it run in silence or let a microphone shape the light. Helix Bloom is the first image on a new installation. Every subsequent cold start takes a different path through the flames.
 
 The app runs full screen, offline, and keeps the display awake while the flames are moving in the foreground. Pausing or leaving the app restores the normal idle timer. It runs as a standalone app. Your Apple TV’s system screen saver settings stay as they are.
 
@@ -12,9 +12,20 @@ The app runs full screen, offline, and keeps the display awake while the flames 
 | Left / right | Travel back or forward through the current sequence. |
 | Up / down | Choose Drift, Flow or Surge. The app remembers the pace. |
 | Play/Pause | Hold the image or resume from that point. While paused, left and right step between stills. |
+| Hold the center for a second | Choose a microphone or stop listening on tvOS 17 or later. |
 | Back | Dismiss the guide if visible, then use the regular tvOS navigation. |
 
 With Reduce Motion enabled, the app opens on a still. Press Play to start. Moving between flames with the remote is immediate in that mode.
+
+## Let the room shape the flames
+
+Hold the center button and choose **iPhone or iPad** to use a nearby device as a room mic. Apple’s [Continuity setup](https://developer.apple.com/documentation/avkit/supporting-continuity-camera-in-your-tvos-app) requires a compatible Apple TV 4K (second generation or later) with tvOS 17 or later and a compatible phone or tablet with iOS or iPadOS 17 or later. Accept the prompts on the TV and the nearby device. Try placing it close to the speakers.
+
+Alternatively, pair a compatible Bluetooth headset in Apple TV Settings, then choose **Connected microphone**. [Apple’s tvOS microphone APIs](https://developer.apple.com/videos/play/wwdc2023/10256/) support Continuity and compatible Bluetooth audio devices. The Siri Remote can control capture, but its internal microphone is unavailable to third-party apps.
+
+A bass hit expands the image. Higher frequencies shift the palette. Sustained energy raises the glow and speeds up evolution. When the room goes quiet the ordinary animation continues. The analyzer measures ten-millisecond windows and passes only four values to the renderer. It never saves audio, records video, sends samples over the internet or plays the microphone back through your speakers.
+
+Hold the center button again to stop. Pausing, leaving the app, or disconnecting the input also stops capture. Each new launch starts with the microphone off. Connecting a microphone from a paused image starts motion.
 
 ## Run on your Apple TV
 
@@ -35,8 +46,8 @@ A run shuffles 30 starting points across 22 orbit families. Each anchor gets a u
 
 Metal draws depth-weighted particles and elongated Gaussian splats into a two-channel floating-point texture. The two channels hold mass and accumulated tint. A pyramid of softened densities supplies the bloom. The renderer adapts its sample budget to GPU timing and limits work in flight. On a simulator without Metal, a lower-resolution CPU renderer uses the same orbit and color functions.
 
-No network, account, media permissions or audio session are needed. The only saved preferences are the chosen pace and whether the first-run guide was shown.
+The visual engine needs no network, account, media permissions or audio session. Only the optional room audio mode requests microphone access. The only saved preferences are the chosen pace and whether the first-run guide was shown.
 
 ## Verify
 
-On a Mac with the tvOS SDK and an installed Apple TV simulator, run `bash verify.sh`. It checks frame layout and timeline invariants, builds for Apple TV and Simulator, launches the app, and captures the UI and unobstructed artwork in `build/artifacts`. The workflow on the Apple TV branch runs the same checks.
+On a Mac with the tvOS SDK and an installed Apple TV simulator, run `bash verify.sh`. It checks frame layout, timeline invariants, silence, frequency response and kick detection, builds for Apple TV and Simulator, launches the app, and captures the UI and unobstructed artwork in `build/artifacts`. An XCUIRemote test checks the guide, stepping, pace, transport, and the microphone menu. Simulator cannot provide a physical Continuity microphone. Route selection, latency and actual sound capture must be checked on hardware.
