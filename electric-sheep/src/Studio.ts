@@ -180,14 +180,21 @@ export class Studio {
   private wasArt = false
   private driver = window as Window
   private preview?: (now: number) => void
-  // Only the visible window should drive rAF. Keep all timestamps on the
-  // opener's clock as tabs can have different performance time origins.
+  // A background output can be throttled even while reporting "visible".
+  // Prefer the controller's refresh clock and retain the opener's time
+  // origin so changing displays cannot reset the transport.
   private schedule = () => {
-    this.driver = window
-    if (document.hidden) {
-      const other = [this.controller, this.project].find((w) => w && !w.closed && !w.document.hidden)
-      if (other) this.driver = other
-    }
+    const control = this.controller
+    const screen = this.project
+    if (control && !control.closed && !control.document.hidden) this.driver = control
+    else if (
+      screen &&
+      !screen.closed &&
+      !screen.document.hidden &&
+      (document.hidden || screen.document.hasFocus())
+    )
+      this.driver = screen
+    else this.driver = window
     this.anim = this.driver.requestAnimationFrame(() => this.tick(performance.now()))
   }
   private resumeFrames = () => {
@@ -371,8 +378,9 @@ export class Studio {
       if (this.recording) this.recorder?.stop()
       this.audio.stop()
       for (const i of sides) this.clearMedia(i)
-      this.closeOutput()
       this.renderer?.dispose()
+      this.renderer = undefined
+      this.closeOutput()
       if (this.midi) {
         this.midi.onstatechange = null
         this.midi.inputs.forEach((i) => (i.onmidimessage = null))
@@ -722,6 +730,7 @@ export class Studio {
   closeOutput() {
     const win = this.project
     this.project = undefined
+    if (win === this.driver && !win.closed) this.resumeFrames()
     win?.close()
     this.stream?.getTracks().forEach((t) => t.stop())
     this.projection = false
