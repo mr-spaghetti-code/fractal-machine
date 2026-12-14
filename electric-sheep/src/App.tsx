@@ -223,11 +223,11 @@ export default function App({ remote }: { remote?: Studio }) {
     if (remote) return
     let timer = 0
     const wake = () => {
-      app.current?.classList.remove('idle')
+      app.current?.removeAttribute('data-idle')
       clearTimeout(timer)
       if (s.immersive && s.playing && !s.panel)
         timer = window.setTimeout(() => {
-          app.current?.classList.add('idle')
+          app.current?.setAttribute('data-idle', '')
         }, 8500)
     }
     wake()
