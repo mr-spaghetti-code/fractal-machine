@@ -1,2 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://fractalmachine.xyz/</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.fractalmachine.xyz/demo/</loc></url>
+  <url><loc>https://www.fractalmachine.xyz/</loc></url>
+  <url><loc>https://www.fractalmachine.xyz/guide/</loc></url>
+  <url><loc>https://www.fractalmachine.xyz/guide/music-visualizer/</loc></url>
+  <url><loc>https://www.fractalmachine.xyz/guide/live-vj/</loc></url>
+</urlset>

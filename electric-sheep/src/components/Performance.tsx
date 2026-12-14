@@ -1,4 +1,4 @@
-import { asset } from '../assets'
+import { asset, guideURL } from '../assets'
 import { useEffect, useRef, type CSSProperties } from 'react'
 import {
   ArrowLeft,
@@ -188,8 +188,10 @@ export function Performance({ studio: s }: { studio: Studio }) {
     <div className={'performance' + (s.hidden ? ' clean' : '')} inert={s.hidden}>
       <div className="performance-top">
         <h1>
-          <img src={asset('/mark.svg')} alt="" />
-          Fractal Machine
+          <a href={guideURL} target="_blank" rel="noopener" title="Read the Fractal Machine field guide">
+            <img src={asset('/mark.svg')} alt="" />
+            Fractal Machine
+          </a>
         </h1>
         <nav>
           <div className="audio-switch">

@@ -1,4 +1,4 @@
-import { asset } from '../assets'
+import { asset, guideURL } from '../assets'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowUpRight,
@@ -122,8 +122,10 @@ export function Header({ studio: s }: { studio: Studio }) {
     <header>
       <div className="brand-side">
         <h1>
-          <img src={asset('/mark.svg')} alt="" />
-          Fractal Machine
+          <a href={guideURL} target="_blank" rel="noopener" title="Read the Fractal Machine field guide">
+            <img src={asset('/mark.svg')} alt="" />
+            Fractal Machine
+          </a>
         </h1>
         <i className="seam" />
         <button

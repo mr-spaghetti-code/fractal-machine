@@ -2164,3 +2164,44 @@ fieldset {
   bottom: auto;
   top: 15%;
 }
+
+/* A readable starting point on slow connections and without JavaScript. */
+.intro {
+  display: block;
+  width: auto;
+  max-width: 40rem;
+  margin: auto;
+  padding: 14vh 6vw;
+  box-sizing: content-box;
+  font-size: 17px;
+  line-height: 1.65;
+  animation: surface 0.32s 0.8s backwards;
+}
+.intro h1 {
+  font-size: clamp(20px, 5vw, 36px);
+}
+.intro p, .intro nav {
+  margin-top: 1.25rem;
+}
+.intro nav {
+  display: grid;
+  gap: 10px;
+}
+.intro a, .guide-link {
+  color: var(--a);
+  text-underline-offset: 0.22em;
+}
+.guide-link {
+  display: inline-block;
+  padding: 0.5rem 0 1rem;
+}
+h1 a {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  color: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+}
+h1 a:is(:hover, :focus-visible) { color: var(--a); }
+.art[data-idle] .performance h1 a { pointer-events: none; }

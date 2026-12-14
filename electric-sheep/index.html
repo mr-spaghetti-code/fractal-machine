@@ -5,11 +5,68 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#101113" />
     <link rel="icon" type="image/svg+xml" href="/mark.svg" />
-    <meta name="description" content="Mix live fractal flames on two decks. Play with motion, color and audio, project a clean feed and record your performance." />
-    <title>Fractal Machine — Live Visual Mixer</title>
+    <title>Fractal Machine — Free Music Visualizer &amp; Live VJ Mixer</title>
+    <meta name="description" content="Watch fractal flames evolve in silence or react to your music. Mix two visual decks, project a clean feed and record a set in your browser. No sign-up." />
+    <link rel="canonical" href="https://www.fractalmachine.xyz/" />
+    <meta name="robots" content="max-image-preview:large" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Fractal Machine" />
+    <meta property="og:title" content="Fractal Machine — Music Visualizer &amp; Live VJ Mixer" />
+    <meta property="og:description" content="Draw in a living fractal, drop in a song or mix a live visual set on two decks. Free in your browser." />
+    <meta property="og:url" content="https://www.fractalmachine.xyz/" />
+    <meta property="og:image" content="https://www.fractalmachine.xyz/images/performance.webp" />
+    <meta property="og:image:width" content="1440" />
+    <meta property="og:image:height" content="900" />
+    <meta property="og:image:alt" content="Helix Bloom in Fractal Machine, with red and violet filaments flowing across a black canvas." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://www.fractalmachine.xyz/#site",
+            "url": "https://www.fractalmachine.xyz/",
+            "name": "Fractal Machine",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://www.fractalmachine.xyz/#app",
+            "url": "https://www.fractalmachine.xyz/",
+            "name": "Fractal Machine",
+            "isPartOf": {"@id": "https://www.fractalmachine.xyz/#site"},
+            "description": "A real-time fractal flame generator, music visualizer and two-deck VJ mixer for live projection and recording.",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "JavaScript and hardware-accelerated WebGL 2",
+            "isAccessibleForFree": true,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+            "screenshot": [
+              "https://www.fractalmachine.xyz/images/performance.webp",
+              "https://www.fractalmachine.xyz/images/song.webp",
+              "https://www.fractalmachine.xyz/images/studio.webp"
+            ],
+            "softwareHelp": {"@type": "CreativeWork", "url": "https://www.fractalmachine.xyz/guide/"},
+            "featureList": ["Silent fractal evolution", "Local music analysis", "Two-deck visual mixing", "Separate projector output", "Video recording"]
+          }
+        ]
+      }
+    </script>
   </head>
   <body style="margin:0;background:#101113;color:white">
-    <div id="root"></div>
+    <div id="root">
+      <main class="intro">
+        <h1>Fractal Machine</h1>
+        <p>Watch fractal flames evolve in silence, draw through the light or drop in a song to drive the motion. This free music visualizer and VJ mixer runs in your browser. Your files stay on your device.</p>
+        <p>Press <strong>M</strong> for Studio, <strong>F</strong> for a full screen of art or <strong>?</strong> for shortcuts. The instrument needs JavaScript and WebGL 2.</p>
+        <nav aria-label="Field guide">
+          <a href="/guide/">Explore fractal flames</a>
+          <a href="/guide/music-visualizer/">Visualize a song</a>
+          <a href="/guide/live-vj/">Mix a live VJ set</a>
+        </nav>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -31,7 +31,7 @@ function useKeys(s: Studio, host: Window) {
       if (e.key.startsWith('Arrow') && (tag === 'INPUT' || (e.target as HTMLElement).role === 'slider'))
         return
       if (
-        tag === 'BUTTON' &&
+        (tag === 'BUTTON' || tag === 'A') &&
         (e.key === 'Enter' || e.key === ' ') &&
         (e.target as HTMLElement).matches(':focus-visible')
       )
