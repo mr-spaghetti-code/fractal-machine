@@ -7,8 +7,9 @@ uniform float amount,localGain;
 uniform vec4 localView,field;
 uniform vec2 offset;
 mat2 rotate(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
-uniform float norm, glow, exposure, hue, shift, fold, aspect, density;
+uniform float norm, glow, exposure, hue, shift, aspect, density;
 uniform vec3 ramp[5];
+uniform vec3 folds;
 vec3 paint(float x){
   x=clamp(x,0.,.999)*4.;
   int i=int(x);
@@ -44,7 +45,7 @@ vec3 develop(vec2 coord){
   light+=glow*(.35*paint(m.g/max(.0001,m.r))*log(1.+sqrt(m.r*e)*1.42)+.23*paint(f.g/max(.0001,f.r))*log(1.+sqrt(f.r*e)*1.42));
   return 1.-exp(-light*1.19);
 }
-void main(){
+vec3 renderFilm(float fold){
   vec2 coord=uv;
   if(fold>=2.){
     vec2 p=(uv-.5)*vec2(aspect,1);
@@ -71,5 +72,11 @@ void main(){
     vec3 axis=vec3(.57735027);
     c=c*cos(hue)+cross(axis,c)*sin(hue)+axis*dot(c,axis)*(1.-cos(hue));
   }
+  return c;
+}
+void main(){
+  vec3 c=renderFilm(folds.x);
+  if(folds.z>0. && folds.x!=folds.y)
+    c=mix(c,renderFilm(folds.y),folds.z);
   color=vec4(max(vec3(0.),c)+vec3(.005,.004,.011),1);
 }

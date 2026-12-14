@@ -49,6 +49,7 @@ function useKeys(s: Studio, host: Window) {
         o: () => (s.controller ? s.closeController() : s.openController()),
         f: () => s.fullscreen(),
         d: () => s.cycle(),
+        e: () => s.evolve(),
         a: () => s.select(0),
         b: () => s.select(1),
         c: () => s.cut(),
@@ -299,10 +300,10 @@ export default function App({ remote }: { remote?: Studio }) {
               </div>
               <div className="stage-tools">
                 <button
-                  onClick={() => s.cycle()}
-                  className={s.autopilot ? 'lit' : ''}
-                  title="Drift (D)"
-                  aria-label="Drift"
+                  onClick={() => s.open('evolution')}
+                  className={s.autopilot || s.evolving ? 'lit' : ''}
+                  title="Evolution and drift (E / D)"
+                  aria-label="Evolution settings"
                 >
                   <Loop />
                 </button>

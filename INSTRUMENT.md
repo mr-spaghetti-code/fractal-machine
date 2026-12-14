@@ -36,14 +36,21 @@ This is an additive model of glowing matter. There is no learned scene, depth so
 The same particle ID selects a paired trajectory on both decks. Each side consumes the same sequence of branch samples inside the 16-step orbit. A separate hash sets the time at which each particle starts its move. Given crossfader position t, use
 
 ```text
-s = 0.64 * hash(id)
-u = smoothstep(s, s + 0.36, t)
+width = 0.46 for related maps, 0.205 for different families
+s = (1 - width) * hash(id)
+u = smoothstep(s, s + width, t)
 P = (1 - u) * A + u * B
 ```
 
-A radius-dependent rotation bends the flight path. Its amplitude is proportional to sin(πt), so it disappears at both ends. A second radial displacement depends on sin(πu). Some particles hold the first structure as others arrive at the second. This preserves recognizable detail through the midpoint better than moving the entire population in unison in the tested scenes.
+Only a fraction of the particles travel at once. The rest preserve the filaments at each end. The projected position receives a small radial correction proportional to u(1 − u) and the squared distance between its two endpoints divided by that squared distance plus 0.55. This limits contraction near the middle. When both endpoints coincide the correction is zero. There is no common rotation. The decks retain their own angular motion.
 
-The correspondence couples random addresses. It does not solve for the shortest transport. Screen, Add, Difference and Dissolve work in image space. Morph falls back to a dissolve when either source contains local media.
+The floating-point histogram carries its history through the start and finish of a morph. If the two sides have different kaleidoscope orders, each angular pattern develops separately and the two results blend continuously. Screen, Add, Difference and Dissolve work in image space. Morph falls back to a dissolve when either source contains local media.
+
+## A continuously changing instrument
+
+Each run chooses a random seed. For each independent parameter, a hash of that seed and a knot number defines bounded control values. A uniform cubic B-spline combines four neighboring knots. The position, velocity and acceleration agree at the joins. Two layers with different wavelengths prevent all parameters arriving at an extreme together. An integrated musical clock keeps the path continuous through changes in tempo. A local song can loop without rewinding the paths.
+
+The next family is drawn with a penalty for recently seen forms. The new branch inherits a little of the previous warp and takes its camera and exposure reference from the new parent. Parameters are bounded relative to the parent so hours of mutation cannot compound into an invisible point or a completely blown-out field.
 
 ## Six more ways to inhabit space
 
@@ -58,6 +65,8 @@ For each phrase the director ranks scenes against the music, the chosen treatmen
 The four procedural instruments generate samples inside an AudioWorklet. Drum envelopes, chord changes, pitched strikes, swing, feedback delays and section changes all derive from the sample counter. The visuals follow this clock directly. The display can miss a frame without dropping a note.
 
 ## Light after the mix
+
+A separate accent detector measures short-term increases in bass and overall energy, note attacks, changes of phrase and musical downbeats. It spaces bursts apart, tracks a separate envelope for reflections and varies the mirror axis between phrases. Exposure builds only where the image contains light. Bright filaments respond strongly while dark space stays dark.
 
 The master shader pipeline sits after both decks. Bright areas descend a five-level pyramid and spread back up for glow. Three horizontal passes make streaks. A pair of reduced-resolution textures carries the preceding image through a rotating, decaying transform. A final pass combines the light, bends the sampling coordinates with the beat and separates overlapping spectral bands. Moving the gesture field changes the mirror plane and the origin of the radial wave. Unused passes are skipped. Blackout bypasses the entire chain.
 

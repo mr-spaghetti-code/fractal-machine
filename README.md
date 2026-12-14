@@ -9,11 +9,19 @@
 1. Click the waveform to hear *Helix*, a 16-bar score at 120 BPM. Draw through the image. Horizontal movement picks pitches, height changes the strike and pressure changes the bend on supported pens.
 2. Press **L**. The next stroke starts an eight-beat recording. When it repeats, drag over it to take control. Press **L** again to clear the loop.
 3. Use the glyphs or the arrow keys to move between scenes. The center glyph opens the palette. The vertical scales change flow and depth. Shift-drag to turn the cloud, Alt-drag to pan and scroll to zoom. On touchscreens, pinch and twist with two fingers.
-4. Turn on **Drift** for continuous playback. Mark two or more favorites in Studio to build a smaller rotation. Drift interval sets how long a scene holds between fades.
+4. Tap **Evolve** or press **E**. The flame starts to change on its own. Open the chevron beside Evolve to set generation length, variation and beat accents. Press **D** for the original ordered Drift.
 5. Press **M**. Select a deck to edit it. Load scenes by clicking a thumbnail or dragging one to a deck. Selecting a deck leaves the live feed alone. Use the crossfader, **C** for a cut, or **Enter** for a timed fade. **T** taps tempo.
 6. Press **O** to move Studio into a controller tab. The original becomes a clean output. Keep it open. Move either tab to another display and double-click the output for full screen. Close the controller or press **O** to reunite them. To keep Studio in front and send a separate feed, use **Output → Open projector window**. **K** blacks out the master. **P** exports a PNG. **H** hides the performance interface. **F** opens the clean canvas full screen.
 
 ![Two-deck studio with live output and the scene library](docs/studio.webp)
+
+## Let a flame evolve
+
+**Evolve** works with or without a song. It varies the recurrence, camera, color and speed on smooth paths, grows a new branch on the other deck and morphs continuously. Each run starts from a fresh random path. Two or more favorites restrict the parent pool. **GEN** counts the generations of this run. Save the selected deck in Studio to capture its current variation.
+
+In Studio the infinity symbol opens the same controls. Try 8 beats for quick mutations, 16 for live mixing and 64 for a slow installation. Generation lengths vary around that setting in four-beat increments. Evolve runs in Morph mode while active and takes over automatic scene selection. Cue a scene, take the crossfader or turn **Auto scenes** back on to return to the score. Local images and videos stay loaded until you eject them.
+
+For a repeatable sequence, choose **Drift in library order** or use the song map with Variation at zero. Drift interval in Settings adjusts the hold between ordered fades. For a looser performance, give your pinned scenes a little variation. Their names and timing stay fixed while the details change.
 
 ## On a phone
 
@@ -34,6 +42,8 @@ Drop a song or choose **Audio → Local audio file**. It plays immediately while
 - *Helix* starts with a hand-directed, editable four-part arrangement. The four procedural scores run continuously on the audio thread. Try *Slow Glass* at 72 BPM, *Arc Furnace* at 124, *Sidewalk* at 136 or *Deep Station* at 92. Adjust tone and density, then use the shuffle icon to recompose without restarting the clock.
 
 ## Play the optics
+
+**Accents** in Master FX controls bursts of light and mirrored images triggered by bass, attacks, downbeats and section changes. Performance settings expose the same slider under **Beat accents**. Zero removes these extra flashes and reflections. Lower the Score intensity to reduce the rest of the musical modulation. **Bypass** disables master optics.
 
 Hold **Z** for bloom, **X** for waves, **V** for a folding mirror, **N** for feedback, **J** for spectral dispersion and **G** for lens streaks. Touch the image while holding X or V. The waves originate at your finger and the mirror tilts with the stroke. An eight-beat gesture loop plays the same path back. The six pads under **Master FX** have the same action. Set a sustained floor with their sliders. The segmented meters show combined manual and musical amounts. Bypass removes the optical pass, and Reset FX clears the manual levels.
 

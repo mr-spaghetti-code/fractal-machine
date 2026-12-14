@@ -5,6 +5,7 @@ out vec4 color;
 uniform sampler2D source, halo, streak, previous;
 uniform vec3 light;  // bloom, flare, echo
 uniform vec3 lens;   // ripple, prism, mirror
+uniform vec2 accent; // musical exposure and mirror axis
 uniform vec3 touch;  // gesture in aspect-corrected image space
 uniform vec3 score;  // intensity, transients, anticipation
 uniform float clock, aspect;
@@ -59,10 +60,19 @@ void main(){
   vec3 c=optics(p);
   if(lens.z>0.){
     vec2 normal=normalize(vec2(1.,2.3*hinge.y));
+    if(accent.y>.5)normal=normal.yx;
     vec2 folded=p-2.*dot(p-.55*hinge,normal)*normal;
     vec3 reflected=optics(folded);
     vec3 pair=.88*max(c,reflected)+.12*min(c,reflected);
     c=mix(c,pair,lens.z);
+  }
+  // Photographic exposure of the luminous filaments. Keep deep blacks
+  // and the flame's chroma intact instead of laying a white frame over it.
+  if(accent.x>0.){
+    float intensity=max(c.r,max(c.g,c.b));
+    float edge=smoothstep(.025,.26,intensity);
+    vec3 glow=1.-exp(-accent.x*(3.5*c+.46*intensity));
+    c+=(1.-c)*glow*edge;
   }
   color=vec4(c,1.);
 }

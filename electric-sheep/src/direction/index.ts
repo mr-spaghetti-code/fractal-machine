@@ -1,3 +1,4 @@
+import { Accents } from './Accents.ts'
 import { clamp, factory, type Scene } from '../scenes.ts'
 import type { Signal, SongMap } from '../music/types.ts'
 import { Casting, compileScore, type Cue } from './score.ts'
@@ -11,6 +12,8 @@ export type Direction = {
     echo: number
     prism: number
     flare: number
+    flash: number
+    horizontal: number
     hit: number
     build: number
     energy: number
@@ -26,13 +29,26 @@ export type DirectionOptions = {
   time?: number
   treatment?: number
   /** Linear director gain, 0 to 1. Independent of scene automation. */
+  accents?: number
   amount?: number
   auto?: boolean
 }
 
 function neutral(): Direction {
   return {
-    fx: { bloom: 0, ripple: 0, mirror: 0, echo: 0, prism: 0, flare: 0, hit: 0, build: 0, energy: 0 },
+    fx: {
+      flash: 0,
+      horizontal: 0,
+      bloom: 0,
+      ripple: 0,
+      mirror: 0,
+      echo: 0,
+      prism: 0,
+      flare: 0,
+      hit: 0,
+      build: 0,
+      energy: 0,
+    },
     speed: 1,
     warp: 0,
     hue: 0,
@@ -57,6 +73,7 @@ export class Director {
   private map?: SongMap
   private cast = new Casting(factory)
   private out = neutral()
+  private accents = new Accents()
   private treatment = 0
   private last?: Cue
   private time = -1
@@ -87,6 +104,7 @@ export class Director {
   /** Erase temporal history, preserving the planned score. */
   reset() {
     this.out = neutral()
+    this.accents = new Accents()
     this.time = this.liveSection = -1
     this.last = undefined
     this.liveBeats = this.liveSequence = this.phase = 0
@@ -219,7 +237,12 @@ export class Director {
     const bright = hit * (0.36 + 0.64 * air)
     const fx = out.fx
 
-    // Mirror only at structural moments, keeping asymmetry on the verse.
+    this.accents.step(s, dt, treatment)
+    const accent = clamp(options.accents ?? 0.84) * gain
+    fx.flash = this.accents.flash * accent
+    // Keep the continuous reflection in Prism independent of the
+    // transient folds so a long mirror doesn't flip axes mid-phrase.
+    fx.horizontal = prism || accent === 0 ? 0 : this.accents.horizontal
     const corridor = smoothstep((e - 0.58) * 3.7) * smoothstep((0.52 - arc) * 1.8)
     const facets = prism ? Math.max(smoothstep((build - 0.52) * 3.3), corridor, lift) : 0
     fx.hit = hit * gain
@@ -239,7 +262,10 @@ export class Director {
       0.035,
       0.23,
     )
-    fx.mirror = follow(fx.mirror, gain * 0.93 * facets, dt, 0.21, 0.65)
+    const fold = this.accents.mirror * accent * (echo ? 1.18 : 1.42)
+    const intensity = clamp(Math.max(fold, gain * 0.93 * facets))
+    fx.mirror = follow(fx.mirror, intensity, dt, fold > 0.01 ? 0.028 : 0.16, prism ? 0.36 : 0.085)
+    if (fx.mirror < 0.0001) fx.mirror = 0
     fx.echo = follow(
       fx.echo,
       gain *
@@ -259,7 +285,7 @@ export class Director {
     )
     fx.flare = follow(
       fx.flare,
-      gain * clamp(0.19 * e + 0.12 * air + 0.32 * bright + 0.52 * lift + 0.08 * tail),
+      clamp(gain * (0.16 * e + 0.1 * air + 0.27 * bright + 0.52 * lift + 0.08 * tail) + 0.86 * fx.flash),
       dt,
       0.026,
       0.18,

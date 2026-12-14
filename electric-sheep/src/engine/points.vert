@@ -366,30 +366,30 @@ vec4 orbit(int lane,out vec2 tangent){
   return vec4(pos,value);
 }
 void main(){
-  // Stagger groups of addresses to retain fine filaments in mid-flight.
-  // Each address keeps its handoff time for the entire transition.
-  state=uint(gl_VertexID)^0xa511e9b3u;
-  float start=.64*rand();
-  float travel=smoothstep(start,start+.36,morph);
-  vec4 point=vec4(0);
-  float radius=0.;
-  vec2 direction=vec2(0.);
-  for(int lane=0;lane<2;lane++){
-    if(route<2 && lane!=route)continue;
-    float k=(route==2)?(lane==0?1.-travel:travel):1.;
-    vec2 tangent;
-    point+=orbit(lane,tangent)*k;
-    direction+=tangent*k;
-    radius+=space[lane].w*k;
-  }
-  // Curved transport field vanishes at the two exact endpoints.
-  if(route==2) {
-    float r=length(point.xyz);
-    float arc=sin(morph*3.141593);
-    mat2 turn=rot(arc*(1.72-1.24*min(2.,r)));
-    point.xy=turn*point.xy;
-    direction=turn*direction;
-    point.xy*=1.+sin(travel*3.141593)*(.17+.13*sin(8.*r));
+  vec4 point;
+  float radius;
+  vec2 direction;
+  if(route==2){
+    // Most addresses retain a crisp endpoint while a thin band of them
+    // moves. No common camera transform is applied to the two orbits.
+    state=uint(gl_VertexID)^0xa511e9b3u;
+    float order=rand();
+    vec2 leftAxis,rightAxis;
+    vec4 left=orbit(0,leftAxis), right=orbit(1,rightAxis);
+    float span=model[0].x==model[1].x?.46:.205;
+    float start=(1.-span)*order;
+    float travel=smoothstep(start,start+span,morph);
+    point=mix(left,right,travel);
+    // Limited radial compensation for variance lost when unrelated
+    // samples interpolate through the center. Equal points stay fixed.
+    vec2 delta=left.xy-right.xy;
+    float split=dot(delta,delta);
+    point.xy*=1.+.64*travel*(1.-travel)*split/(split+.55);
+    radius=mix(space[0].w,space[1].w,travel);
+    direction=mix(leftAxis,rightAxis,travel);
+  }else{
+    point=orbit(route,direction);
+    radius=space[route].w;
   }
   if(lens.z>0.0001){
     vec2 d=point.xy-lens.xy;

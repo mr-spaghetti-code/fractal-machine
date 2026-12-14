@@ -17,6 +17,7 @@ export type Frame = {
   mod: { speed: number; warp: number; hue: number; depth: number }
   immersive: boolean
   media: (LocalMedia | undefined)[]
+  pose: [Scene, Scene]
   deck: [Scene, Scene]
   time: number[]
   angle: number[]
@@ -155,7 +156,7 @@ export class Renderer {
     const gl = this.gl
     const u = this.points()
     for (const i of sides) {
-      const s = f.deck[i]
+      const s = f.pose[i]
       const kick = f.bass * s.response * 0.01
       const beat = s.pulse * 0.01 * Math.exp(-6 * (f.beat % 1))
       const high = f.treble * s.response * 0.01
@@ -188,14 +189,18 @@ export class Renderer {
   private draw(f: Frame, layer: Bank, route: number, count: number) {
     const gl = this.gl
     const { raw, film, width, height } = layer
-    const a = f.deck[0],
-      b = f.deck[1],
+    const a = f.pose[0],
+      b = f.pose[1],
       t = route === 2 ? f.mix : route
     const tails = a.trails + (b.trails - a.trails) * t
     const amount = 0.44 + 0.54 * Math.sqrt(tails * 0.01)
     const opaque = f.media[route]?.amount === 100
+    // A morph is continuous across the endpoints. Keep the accumulated
+    // samples through handoff, except for actual cuts and fresh layers.
+    const handoff =
+      (route === 2 || layer.last === 2) && layer.last >= 0 && f.mode === 0 && !f.media[0] && !f.media[1]
     const fade =
-      this.weight < 1 || opaque || f.reset || layer.last !== route || layer === this.cue
+      this.weight < 1 || opaque || f.reset || (layer.last !== route && !handoff) || layer === this.cue
         ? 0
         : amount ** (clamp(f.dt, 0.004, 0.1) * 60)
     gl.viewport(0, 0, width, height)
@@ -235,8 +240,12 @@ export class Renderer {
     gl.uniform1f(v.exposure, this.exposures[0] + (this.exposures[1] - this.exposures[0]) * t)
     gl.uniform1f(v.norm, (width * height) / (this.weight * Math.max(layer.mass, 1)))
     gl.uniform1f(v.density, clamp(layer.mass / (width * height * 6)))
-    gl.uniform1f(v.hue, (a.hue + (b.hue - a.hue) * t + f.mod.hue) * rad)
-    gl.uniform1f(v.fold, Math.round(a.fold + (b.fold - a.fold) * t))
+    gl.uniform1f(
+      v.hue,
+      (a.hue + (b.hue - a.hue - 360 * Math.round((f.deck[1].hue - f.deck[0].hue) / 360)) * t + f.mod.hue) *
+        rad,
+    )
+    gl.uniform3f(v.folds, route === 1 ? b.fold : a.fold, b.fold, route === 2 ? t : 0)
     gl.uniform1f(v.shift, (a.shift + (b.shift - a.shift) * t) * 0.01)
     gl.uniform1f(v.aspect, width / height)
     const i = route === 1 ? 1 : 0,
@@ -251,7 +260,7 @@ export class Renderer {
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, media.element)
         input.source = media
       }
-      gl.uniform1f(v.localGain, this.exposures[i] / (1.45 * Math.pow(f.deck[i].zoom, 0.92)))
+      gl.uniform1f(v.localGain, this.exposures[i] / (1.45 * Math.pow(f.pose[i].zoom, 0.92)))
       gl.uniform4f(
         v.localView,
         media.aspect,
@@ -260,7 +269,7 @@ export class Renderer {
         this.motion[4 * i + 1],
       )
       gl.uniform4fv(v.field, f.lens)
-      gl.uniform2f(v.offset, f.deck[i].x, f.deck[i].y)
+      gl.uniform2f(v.offset, f.pose[i].x, f.pose[i].y)
     } else if (input.source) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
       input.source = undefined
@@ -392,6 +401,7 @@ export const freshFrame = (deck: [Scene, Scene]): Frame => ({
   immersive: true,
   media: [],
   deck,
+  pose: [...deck],
   time: deck.map((s) => s.phase),
   angle: [0, 0],
   beat: 0,

@@ -49,6 +49,7 @@ export class ShowRunner {
   configure(change: Partial<Automation>) {
     const replan = change.treatment !== undefined || change.cues !== undefined
     if (change.auto) {
+      this.studio.stopEvolution()
       this.studio.autopilot = false
       this.director.reset()
     }
@@ -153,7 +154,12 @@ export class ShowRunner {
     this.configure({ auto: value })
     this.pending = undefined
   }
+  unschedule() {
+    this.pending = undefined
+    this.scheduled = false
+  }
   manual() {
+    this.studio.stopEvolution()
     if (this.studio.audio.name && this.config.auto) this.follow(false)
     this.scheduled = false
   }
@@ -199,13 +205,14 @@ export class ShowRunner {
         }
         this.nextSync = now + 400
       }
-      const auto = c.auto && !s.autopilot && !f.media[0] && !f.media[1]
+      const auto = c.auto && !s.evolving && !s.autopilot && !f.media[0] && !f.media[1]
       if (a.name) {
         const out = (this.last = this.director.step(signal, dt, {
           time: a.time,
           treatment: c.treatment,
           auto,
           amount: c.depth,
+          accents: c.accents,
         }))
         if (!auto) this.pending = undefined
         else if (out.cue) {
@@ -241,6 +248,8 @@ export class ShowRunner {
       }
       f.fx[key] = this.bypass ? 0 : 1 - (1 - value) * (1 - c.master[key]) * (1 - this.tails[key])
     }
+    f.fx.flash = this.bypass ? 0 : (o?.fx.flash ?? 0)
+    f.fx.horizontal = this.held.has('mirror') || c.master.mirror > 0.05 ? 0 : (o?.fx.horizontal ?? 0)
     f.fx.hit = Math.max(o?.fx.hit ?? 0, this.held.has('ripple') ? 1 : 0)
     f.fx.build = o?.fx.build ?? 0
     f.fx.energy = o?.fx.energy ?? 0

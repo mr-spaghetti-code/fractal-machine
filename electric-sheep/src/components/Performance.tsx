@@ -233,9 +233,9 @@ export function Performance({ studio: s }: { studio: Studio }) {
       <div className="performance-bottom">
         <div className="title">
           <div>
-            <span>{two(index + 1)}</span>
+            <span>{s.evolving ? 'GEN' : two(index + 1)}</span>
             <i />
-            {two(all.length)}
+            {s.evolving ? two(s.generation) : two(all.length)}
           </div>
           <h2 title={title} key={s.destination.id}>
             {title}
@@ -250,15 +250,24 @@ export function Performance({ studio: s }: { studio: Studio }) {
           >
             {s.playing ? <Pause fill="currentColor" size={17} /> : <Play fill="currentColor" size={17} />}
           </button>
-          <button
-            className={'drift ' + (s.autopilot ? 'lit' : '')}
-            aria-pressed={s.autopilot}
-            title="Continuously morph through scenes (D)"
-            onClick={() => s.cycle()}
-          >
-            <Loop size={23} />
-            <span>Drift</span>
-          </button>
+          <div className="evolve-switch">
+            <button
+              className={'drift ' + (s.evolving || s.autopilot ? 'lit' : '')}
+              aria-pressed={s.evolving || s.autopilot}
+              title={s.autopilot ? 'Stop Drift (D)' : 'Continuously evolve the flame (E)'}
+              onClick={() => (s.autopilot ? s.cycle() : s.evolve())}
+            >
+              <Loop size={23} />
+              <span>{s.autopilot ? 'Drift' : 'Evolve'}</span>
+            </button>
+            <button
+              onClick={() => s.open('evolution')}
+              aria-label="Evolution settings"
+              title="Evolution and beat accents"
+            >
+              <ChevronDown size={14} />
+            </button>
+          </div>
           <i className="hairline" />
           <button
             className="help"

@@ -24,6 +24,7 @@ import { heights } from '../session'
 import type { Studio } from '../Studio'
 
 const names = {
+  evolution: 'Evolution',
   audio: 'Audio input',
   arrangement: 'Song map',
   settings: 'Settings',
@@ -49,6 +50,7 @@ const keys = [
   ['Drag + V / X', 'Tilt the mirror or shift the ripple center'],
   ['O', 'Open or close the controller tab'],
   ['Z X V N J G', 'Hold for bloom, ripple, mirror, feedback, prism or flare'],
+  ['E', 'Evolve continuously through new flames'],
   ['D', 'Drift through favorites or all scenes'],
   ['H / F', 'Hide interface / full screen'],
   ['A / B', 'Select deck'],
@@ -350,6 +352,66 @@ export function Dialog({ studio: s }: { studio: Studio }) {
             </p>
           </>
         )}
+        {page === 'evolution' && (
+          <>
+            <p>
+              Grow new flames from your current scene. Mark two or more favorites to choose the families
+              they inherit.
+            </p>
+            <button
+              className={'option' + (s.evolving ? ' running' : '')}
+              aria-pressed={s.evolving}
+              onClick={() => {
+                s.evolve()
+                s.open(null)
+              }}
+            >
+              <Disc />
+              {s.evolving ? 'Stop evolving' : 'Start evolving'}
+            </button>
+            <label className="setting">
+              Generation length
+              <select
+                value={s.show.config.period}
+                onChange={(e) => s.show.configure({ period: +e.target.value })}
+              >
+                {[8, 16, 32, 64].map((n) => (
+                  <option value={n} key={n}>
+                    ~{n} beats
+                  </option>
+                ))}
+              </select>
+            </label>
+            {(['variation', 'accents'] as const).map((k) => (
+              <label className="setting evo-row" key={k}>
+                {k === 'variation' ? 'Variation' : 'Beat accents'}
+                <input
+                  type="range"
+                  aria-label={k === 'variation' ? 'Variation' : 'Beat accents'}
+                  min={0}
+                  max={100}
+                  value={Math.round(100 * s.show.config[k])}
+                  onChange={(e) => s.show.configure({ [k]: +e.target.value / 100 })}
+                />
+                <span>{Math.round(100 * s.show.config[k])}%</span>
+              </label>
+            ))}
+            <p>
+              Variation also shapes automatic scenes. Beat accents add flashes of light and reflections to
+              musical hits. Set them to zero for a calmer show.
+            </p>
+            <button
+              className="option"
+              onClick={() => {
+                s.cycle()
+                s.open(null)
+              }}
+            >
+              <ChevronRight />
+              {s.autopilot ? 'Stop Drift' : 'Drift in library order'}
+            </button>
+          </>
+        )}
         {page === 'settings' && (
           <>
             <button className="option" onClick={() => s.open('shortcuts')}>
@@ -376,6 +438,11 @@ export function Dialog({ studio: s }: { studio: Studio }) {
             >
               <AudioLines />
               {s.gesture.state === 'off' ? 'Arm 8-beat gesture loop' : 'Clear gesture loop'}
+            </button>
+            <button className="option" onClick={() => s.open('evolution')}>
+              <Disc />
+              Evolution & beat accents
+              <ChevronRight />
             </button>
             <label className="setting">
               Drift interval

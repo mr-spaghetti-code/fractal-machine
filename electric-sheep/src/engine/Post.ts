@@ -15,6 +15,8 @@ export type MasterFX = {
   echo: number
   prism: number
   flare: number
+  flash: number
+  horizontal: number
   hit: number
   build: number
   energy: number
@@ -27,13 +29,15 @@ export const dry = (): MasterFX => ({
   echo: 0,
   prism: 0,
   flare: 0,
+  flash: 0,
+  horizontal: 0,
   hit: 0,
   build: 0,
   energy: 0,
 })
 
 export function active(fx: MasterFX) {
-  return Math.max(fx.bloom, fx.ripple, fx.mirror, fx.echo, fx.prism, fx.flare) > 0.0001
+  return Math.max(fx.flash, fx.bloom, fx.ripple, fx.mirror, fx.echo, fx.prism, fx.flare) > 0.0001
 }
 
 // Only allocate buffers for the effects being used. The optical kernels
@@ -165,6 +169,7 @@ export class Post {
     gl.uniform3f(u.touch, field[0] * 0.5, field[1] * 0.5, Math.min(1, field[2]))
     gl.uniform3f(u.light, fx.bloom, fx.flare, fx.echo)
     gl.uniform3f(u.lens, fx.ripple, fx.prism, fx.mirror)
+    gl.uniform2f(u.accent, fx.flash, fx.horizontal)
     gl.uniform3f(u.score, fx.energy, fx.hit, fx.build)
     gl.uniform1f(u.clock, beat % 1024)
     gl.uniform1f(u.aspect, this.width / this.height)

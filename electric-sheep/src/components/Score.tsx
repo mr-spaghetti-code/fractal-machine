@@ -263,8 +263,8 @@ export function Score({ studio: s }: Props) {
                 : 'Fade between scenes with the music'
             }
             disabled={blocked}
-            aria-pressed={c.auto && !blocked}
-            onClick={() => show.follow(!c.auto)}
+            aria-pressed={c.auto && !blocked && !s.evolving}
+            onClick={() => show.follow(!c.auto || s.evolving)}
           >
             Auto scenes
           </button>
@@ -312,7 +312,7 @@ export function Score({ studio: s }: Props) {
                 value={show.assignments[show.current] ?? ''}
                 onChange={(e) => {
                   show.assign(show.current, e.target.value)
-                  if (!blocked && !c.auto) show.follow(true)
+                  if (!blocked && (!c.auto || s.evolving)) show.follow(true)
                 }}
               >
                 <option value="">Auto · {next?.name}</option>
@@ -377,7 +377,12 @@ export function Score({ studio: s }: Props) {
 export function FxTitle({ studio: s }: Props) {
   const show = s.show
   return (
-    <div className="sound-title">
+    <div className="sound-title fx-level">
+      <Range
+        label="Accents"
+        value={show.config.accents}
+        change={(accents) => show.configure({ accents })}
+      />
       <button
         aria-pressed={show.bypass}
         onClick={() => {

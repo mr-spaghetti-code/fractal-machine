@@ -21,6 +21,9 @@ export const keyFx: Record<string, MasterEffect> = {
 export type Automation = {
   treatment: number
   depth: number
+  variation: number
+  period: number
+  accents: number
   sync: boolean
   auto: boolean
   master: Record<MasterEffect, number>
@@ -31,6 +34,10 @@ export function defaultShow(): Automation {
   return {
     treatment: 0,
     depth: 0.76,
+    variation: 0.8,
+    period: 16,
+    accents:
+      typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.84,
     sync: true,
     auto: true,
     master: { bloom: 0, ripple: 0, mirror: 0, echo: 0, prism: 0, flare: 0 },
@@ -54,6 +61,9 @@ export function readShow(raw?: Automation): Automation {
   result.marks = {}
   const normalized = (v: number, fallback: number) => (Number.isFinite(v) ? clamp(v) : fallback)
   if ([0, 1, 2].includes(raw.treatment)) result.treatment = raw.treatment
+  result.variation = normalized(raw.variation, result.variation)
+  result.accents = normalized(raw.accents, result.accents)
+  if ([8, 16, 32, 64].includes(raw.period)) result.period = raw.period
   result.depth = normalized(raw.depth, result.depth)
   result.auto = raw.auto !== false
   result.sync = raw.sync !== false

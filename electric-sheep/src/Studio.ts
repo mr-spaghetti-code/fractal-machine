@@ -1,3 +1,4 @@
+import { Evolution } from './direction/Evolution'
 import { Gesture } from './Gesture'
 import { openMedia } from './engine/LocalMedia'
 import { Renderer, freshFrame } from './engine/Renderer'
@@ -18,6 +19,7 @@ import {
 import { download, parseSession, restore, storageKey, type Session } from './session'
 
 type Panel =
+  | 'evolution'
   | 'arrangement'
   | 'media'
   | 'settings'
@@ -57,6 +59,10 @@ export class Studio {
   elapsed = 0
   fps = 0
   autopilot = false
+  evolving = false
+  generation = 0
+  private growth = new Evolution()
+  private animated = false
   projection = false
   learn = false
   target = ''
@@ -321,6 +327,9 @@ export class Studio {
       change.show = { ...this.show.config, sync: false }
     this.set = { ...this.set, ...change }
     this.frame.deck = this.set.deck
+    if (change.deck)
+      for (const i of sides)
+        this.frame.pose[i] = this.frame.media[i] ? change.deck[i] : this.growth.pose(change.deck[i], i)
     if (change.saved || change.favorites) this.show.plan()
     this.dirty = true
     this.notify()
@@ -398,10 +407,31 @@ export class Studio {
       return
     }
     this.show.advance(dt, now)
+    const settings = this.show.config
+    const songMotion = Boolean(this.audio.name && settings.auto && !this.autopilot)
+    const amount = settings.variation * (this.evolving ? 1 : songMotion ? 0.49 : 0)
+    if (this.playing) {
+      this.growth.advance(dt, this.show.syncTempo || this.set.bpm, amount, settings.period)
+      if (this.evolving && !this.fading && !f.media.some(Boolean)) {
+        if (f.mix === 0 || f.mix === 1) {
+          const fav = this.set.favorites
+          const pool = this.library.filter((scene) => fav.length < 2 || fav.includes(scene.id))
+          const branch = this.growth.breed(this.live, pool, settings.variation)
+          this.generation++
+          this.load(branch, other(this.dominant), true)
+        }
+        this.autoFade(true, this.growth.duration(settings.period))
+      }
+    }
+    this.animated = false
+    for (const side of sides) {
+      f.pose[side] = f.media[side] ? f.deck[side] : this.growth.pose(f.deck[side], side)
+      if (f.pose[side] !== f.deck[side]) this.animated = true
+    }
     if (this.playing) {
       this.elapsed += dt
       for (const i of sides) {
-        const scene = f.deck[i]
+        const scene = f.pose[i]
         f.time[i] += dt * scene.speed * 0.76 * f.mod.speed
         f.angle[i] += dt * scene.spin
       }
@@ -440,7 +470,7 @@ export class Studio {
     if (this.playing || this.dirty || this.recording) {
       f.dt = dt
       f.master = this.off ? 0 : 1
-      f.mode = this.set.mode
+      f.mode = this.evolving ? 0 : this.set.mode
       if (this.playing && !f.reset) this.renderer?.measure(realDt)
       this.renderer?.render(f, now)
       this.preview?.(now)
@@ -509,6 +539,31 @@ export class Studio {
       from: this.frame.mix,
       start: this.frame.beat,
       to: this.frame.mix >= 0.5 ? 0 : 1,
+    }
+    this.notify()
+  }
+  evolve() {
+    if (this.evolving) {
+      this.stopEvolution()
+      return
+    }
+    this.autopilot = false
+    this.evolving = true
+    this.generation = 0
+    this.queued = undefined
+    this.show.unschedule()
+    if (!this.playing) this.play()
+    if (this.frame.media.some(Boolean)) this.notice('Remove local visuals for full flame evolution')
+    this.notify()
+  }
+  stopEvolution() {
+    if (!this.evolving) return
+    this.evolving = false
+    // Honor an incoming manual cue promptly without jumping the fader.
+    if (this.fading) {
+      const fraction = clamp((this.frame.beat - this.fade.start) / this.fade.beats)
+      this.fade.beats = Math.min(2, this.fade.beats)
+      this.fade.start = this.frame.beat - fraction * this.fade.beats
     }
     this.notify()
   }
@@ -589,12 +644,18 @@ export class Studio {
     }
     if (this.renderer) this.renderer.render(this.frame, performance.now() + 101)
     const scene: Scene = {
-      ...this.current,
+      ...this.frame.pose[s],
       name,
       id: 'custom-' + Date.now().toString(36),
       phase: this.frame.time[s],
       angle: Math.round(((((this.current.angle + this.frame.angle[s]) % 360) + 540) % 360) - 180),
       thumb: this.cues[s].toDataURL('image/webp', 0.92),
+    }
+    if (this.animated) {
+      this.update({ saved: [scene, ...this.set.saved] })
+      this.open(null)
+      this.notice('Captured “' + name + '” without interrupting the show')
+      return
     }
     const deck: [Scene, Scene] = [...this.set.deck]
     deck[s] = scene
@@ -625,7 +686,8 @@ export class Studio {
       this.frame.mix = next.mix
       this.queued = undefined
       this.gesture = new Gesture()
-      this.fading = this.autopilot = this.off = false
+      this.fading = this.autopilot = this.evolving = this.off = false
+      this.growth = new Evolution()
       this.update(next)
       this.show.changed()
       this.open(null)
