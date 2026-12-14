@@ -1,0 +1,222 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		B70EF8F287B988A45022836E /* App.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "App.swift";
+			sourceTree = "<group>";
+		};
+		684B19224C75DEAAC7C1E903 /* App.swift in build */ = {
+			isa = PBXBuildFile;
+			fileRef = B70EF8F287B988A45022836E;
+		};
+		795A02A63DC9C1E86758E98F /* Assets.xcassets */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = "folder.assetcatalog";
+			path = "Assets.xcassets";
+			sourceTree = "<group>";
+		};
+		2575ECEAE1E8E0199F4DBB66 /* Assets.xcassets in build */ = {
+			isa = PBXBuildFile;
+			fileRef = 795A02A63DC9C1E86758E98F;
+		};
+		259EFBE8F53FCCB6B5E4FC93 /* Bridge.h */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.h";
+			path = "Bridge.h";
+			sourceTree = "<group>";
+		};
+		7112BC1CD4B90666186A6593 /* Color.h */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.h";
+			path = "Color.h";
+			sourceTree = "<group>";
+		};
+		0A93259818C02A4E63FA24D8 /* Evolution.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Evolution.swift";
+			sourceTree = "<group>";
+		};
+		9E2722B116FF49D0BFACB9FA /* Evolution.swift in build */ = {
+			isa = PBXBuildFile;
+			fileRef = 0A93259818C02A4E63FA24D8;
+		};
+		51DBC3276E5A57238D1D4EF8 /* FlameMath.h */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.h";
+			path = "FlameMath.h";
+			sourceTree = "<group>";
+		};
+		CC778F756130C3B4E3637002 /* Flames.metal */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.metal";
+			path = "Flames.metal";
+			sourceTree = "<group>";
+		};
+		E8E5F92B825BE53217B17225 /* Flames.metal in build */ = {
+			isa = PBXBuildFile;
+			fileRef = CC778F756130C3B4E3637002;
+		};
+		9FFFA06E1A5333C8FEA57D50 /* Guide.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Guide.swift";
+			sourceTree = "<group>";
+		};
+		A55B32F5AB9E54EBD7254CC4 /* Guide.swift in build */ = {
+			isa = PBXBuildFile;
+			fileRef = 9FFFA06E1A5333C8FEA57D50;
+		};
+		4116EE27E03230A284A1C390 /* Library.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Library.swift";
+			sourceTree = "<group>";
+		};
+		B9E8840E8B7BA6C07CF2FE8E /* Library.swift in build */ = {
+			isa = PBXBuildFile;
+			fileRef = 4116EE27E03230A284A1C390;
+		};
+		6D123AE8AB04EEE632CC6C18 /* PrivacyInfo.xcprivacy */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.xml";
+			path = "PrivacyInfo.xcprivacy";
+			sourceTree = "<group>";
+		};
+		CAFCB6A27E057100372F5F96 /* PrivacyInfo.xcprivacy in build */ = {
+			isa = PBXBuildFile;
+			fileRef = 6D123AE8AB04EEE632CC6C18;
+		};
+		1340EF505DDDDF16749892BB /* Reference.cpp */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.cpp.cpp";
+			path = "Reference.cpp";
+			sourceTree = "<group>";
+		};
+		3940C760379FCDB1E59B75CC /* Reference.cpp in build */ = {
+			isa = PBXBuildFile;
+			fileRef = 1340EF505DDDDF16749892BB;
+		};
+		A2097F9267E0212B76D7EA45 /* ReferenceTypes.hpp */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.cpp.h";
+			path = "ReferenceTypes.hpp";
+			sourceTree = "<group>";
+		};
+		EBC58838FB65C9863D1B4FDE /* Renderer.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Renderer.swift";
+			sourceTree = "<group>";
+		};
+		B75B0B677DBF2DEE7B727E5E /* Renderer.swift in build */ = {
+			isa = PBXBuildFile;
+			fileRef = EBC58838FB65C9863D1B4FDE;
+		};
+		FB9EF894175C327470F768D9 /* Product */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.application";
+			includeInIndex = 0;
+			path = "FractalMachineTV.app";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		5E7A23CCB61CBF29E2EE1798 /* App files */ = {
+			isa = PBXGroup;
+			children = (B70EF8F287B988A45022836E, 795A02A63DC9C1E86758E98F, 259EFBE8F53FCCB6B5E4FC93, 7112BC1CD4B90666186A6593, 0A93259818C02A4E63FA24D8, 51DBC3276E5A57238D1D4EF8, CC778F756130C3B4E3637002, 9FFFA06E1A5333C8FEA57D50, 4116EE27E03230A284A1C390, 6D123AE8AB04EEE632CC6C18, 1340EF505DDDDF16749892BB, A2097F9267E0212B76D7EA45, EBC58838FB65C9863D1B4FDE, );
+			path = "FractalMachineTV";
+			sourceTree = "<group>";
+		};
+		4EDC8BFAFC6BD936B849F38C /* Products */ = {
+			isa = PBXGroup;
+			children = (FB9EF894175C327470F768D9, );
+			name = "Products";
+			sourceTree = "<group>";
+		};
+		EB814BE3CA3B78C0734C5605 /* Main */ = {
+			isa = PBXGroup;
+			children = (5E7A23CCB61CBF29E2EE1798, 4EDC8BFAFC6BD936B849F38C, );
+			sourceTree = "<group>";
+		};
+		CAF85B0888D78F1F83771A07 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (684B19224C75DEAAC7C1E903, 9E2722B116FF49D0BFACB9FA, E8E5F92B825BE53217B17225, A55B32F5AB9E54EBD7254CC4, B9E8840E8B7BA6C07CF2FE8E, 3940C760379FCDB1E59B75CC, B75B0B677DBF2DEE7B727E5E, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CAFD6B725820BD8EFB592E21 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E89B30AA1DC30A6AD8C34610 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (2575ECEAE1E8E0199F4DBB66, CAFCB6A27E057100372F5F96, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6CCC433D89988F3E2859E1DB /* AppDebug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image"; CODE_SIGN_STYLE = "Automatic"; CURRENT_PROJECT_VERSION = "1"; MARKETING_VERSION = "1.0"; GENERATE_INFOPLIST_FILE = "YES"; INFOPLIST_KEY_CFBundleDisplayName = "Fractal Machine"; INFOPLIST_KEY_UILaunchScreen_Generation = "YES"; INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = "NO"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; PRODUCT_BUNDLE_IDENTIFIER = "xyz.fractalmachine.tv"; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "appletvos appletvsimulator"; SWIFT_OBJC_BRIDGING_HEADER = "FractalMachineTV/Bridge.h"; TARGETED_DEVICE_FAMILY = "3"; };
+			name = "Debug";
+		};
+		60E450B27FD0D02DD5AA6B63 /* AppRelease */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image"; CODE_SIGN_STYLE = "Automatic"; CURRENT_PROJECT_VERSION = "1"; MARKETING_VERSION = "1.0"; GENERATE_INFOPLIST_FILE = "YES"; INFOPLIST_KEY_CFBundleDisplayName = "Fractal Machine"; INFOPLIST_KEY_UILaunchScreen_Generation = "YES"; INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = "NO"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; PRODUCT_BUNDLE_IDENTIFIER = "xyz.fractalmachine.tv"; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "appletvos appletvsimulator"; SWIFT_OBJC_BRIDGING_HEADER = "FractalMachineTV/Bridge.h"; TARGETED_DEVICE_FAMILY = "3"; };
+			name = "Release";
+		};
+		0F51AEB162181847E3A04AEF /* AppConfigurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (6CCC433D89988F3E2859E1DB, 60E450B27FD0D02DD5AA6B63, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release";
+		};
+		E7AD522EA327E5BA95534EF8 /* Application */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0F51AEB162181847E3A04AEF;
+			buildPhases = (CAF85B0888D78F1F83771A07, CAFD6B725820BD8EFB592E21, E89B30AA1DC30A6AD8C34610, );
+			buildRules = ();
+			dependencies = ();
+			name = "FractalMachineTV";
+			productName = "FractalMachineTV";
+			productReference = FB9EF894175C327470F768D9;
+			productType = "com.apple.product-type.application";
+		};
+		433548979C024CC63B5F3B8D /* ProjectDebug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = { CLANG_ENABLE_MODULES = "YES"; CLANG_CXX_LANGUAGE_STANDARD = "c++17"; CLANG_ENABLE_OBJC_ARC = "YES"; SDKROOT = "appletvos"; TVOS_DEPLOYMENT_TARGET = "16.0"; SWIFT_VERSION = "5.0"; ENABLE_USER_SCRIPT_SANDBOXING = "YES"; MTL_FAST_MATH = "YES"; GCC_OPTIMIZATION_LEVEL = "3"; DEBUG_INFORMATION_FORMAT = "dwarf"; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_COMPILATION_MODE = "incremental"; };
+			name = "Debug";
+		};
+		B800A40FDE6F0A0218D9BCD2 /* ProjectRelease */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = { CLANG_ENABLE_MODULES = "YES"; CLANG_CXX_LANGUAGE_STANDARD = "c++17"; CLANG_ENABLE_OBJC_ARC = "YES"; SDKROOT = "appletvos"; TVOS_DEPLOYMENT_TARGET = "16.0"; SWIFT_VERSION = "5.0"; ENABLE_USER_SCRIPT_SANDBOXING = "YES"; MTL_FAST_MATH = "YES"; GCC_OPTIMIZATION_LEVEL = "3"; DEBUG_INFORMATION_FORMAT = "dwarf"; SWIFT_OPTIMIZATION_LEVEL = "-O"; SWIFT_COMPILATION_MODE = "wholemodule"; };
+			name = "Release";
+		};
+		67F98A53B3601D59AC990BA8 /* ProjectConfigurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (433548979C024CC63B5F3B8D, B800A40FDE6F0A0218D9BCD2, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release";
+		};
+		985959785319747668373CC6 /* Project */ = {
+			isa = PBXProject;
+			attributes = { LastUpgradeCheck = "1640"; BuildIndependentTargetsInParallel = "YES"; };
+			buildConfigurationList = 67F98A53B3601D59AC990BA8;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "en";
+			hasScannedForEncodings = 0;
+			knownRegions = ("en", "Base", );
+			mainGroup = EB814BE3CA3B78C0734C5605;
+			productRefGroup = 4EDC8BFAFC6BD936B849F38C;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (E7AD522EA327E5BA95534EF8, );
+		};
+	};
+	rootObject = 985959785319747668373CC6;
+}

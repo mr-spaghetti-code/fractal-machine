@@ -1,0 +1,17 @@
+{
+  "layers": [
+    {
+      "filename": "Rosette.imagestacklayer"
+    },
+    {
+      "filename": "Depth.imagestacklayer"
+    },
+    {
+      "filename": "Flame.imagestacklayer"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
