@@ -1,0 +1,411 @@
+import { useEffect, useRef, type ChangeEvent } from 'react'
+import {
+  AudioLines,
+  Check,
+  ChevronRight,
+  Disc,
+  Download,
+  FileAudio2,
+  FolderOpen,
+  Keyboard,
+  Maximize,
+  Mic,
+  Monitor,
+  MonitorUp,
+  Music2,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react'
+import { gradients, palettes } from '../scenes'
+import { heights } from '../session'
+import type { Studio } from '../Studio'
+
+const names = {
+  audio: 'Audio input',
+  settings: 'Settings',
+  set: 'Performance set',
+  save: 'Save scene',
+  palette: 'Palette',
+  shortcuts: 'Playing the machine',
+  output: 'Output',
+  midi: 'MIDI',
+  media: 'Local media',
+}
+const keys = [
+  ['Drag', 'Bend light and play notes with Sound on'],
+  ['Shift + drag', 'Orbit in 3D'],
+  ['Alt + drag', 'Pan'],
+  ['Scroll / pinch', 'Zoom'],
+  ['Drop a file', 'Use audio, video, an image or a set'],
+  ['←   →', 'Morph to another scene'],
+  ['Space', 'Play / pause'],
+  ['M', 'Switch between art and studio'],
+  ['L', 'Arm an 8-beat gesture loop / clear it'],
+  ['D', 'Drift through favorites or all scenes'],
+  ['H / F', 'Hide interface / full screen'],
+  ['A / B', 'Select deck'],
+  ['1 – 6', 'Cue a scene from the first bank'],
+  ['Enter / C', 'Auto fade / cut'],
+  ['T', 'Tap tempo'],
+  ['R', 'Randomize'],
+  ['K', 'Blackout'],
+  ['P', 'Save a still'],
+  ['?', 'Show gestures and shortcuts'],
+]
+export function Dialog({ studio: s }: { studio: Studio }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const page = s.panel
+  const file = (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]
+    if (f) void s.file(f)
+    e.target.value = ''
+  }
+  const media = s.frame.media[s.set.side]
+  useEffect(() => {
+    const d = ref.current
+    if (page) d?.showModal()
+    return () => d?.close()
+  }, [page])
+  if (!page) return null
+  return (
+    <dialog
+      ref={ref}
+      onCancel={() => s.open(null)}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) s.open(null)
+      }}
+    >
+      <div className="dialog-body">
+        <div className="section-heading">
+          <h2>{names[page]}</h2>
+          <button className="icon" aria-label="Close" onClick={() => s.open(null)}>
+            <X size={20} />
+          </button>
+        </div>
+        {page === 'shortcuts' && (
+          <div className="help-grid">
+            {keys.map(([k, action]) => (
+              <div key={k}>
+                <kbd>{k}</kbd>
+                <span>{action}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {page === 'palette' && (
+          <div className="swatches">
+            {palettes.map(([name], i) => (
+              <button
+                key={i}
+                onClick={() => {
+                  s.edit({ palette: i })
+                  s.open(null)
+                }}
+              >
+                <i style={{ background: gradients[i] }} />
+                {name}
+                {s.current.palette === i && <Check />}
+              </button>
+            ))}
+          </div>
+        )}
+        {page === 'media' && (
+          <>
+            <p>
+              Load an image or a looping, muted video onto deck {'AB'[s.set.side]}. Drop files on either
+              preview to choose a deck.
+            </p>
+            <label className="option">
+              <FolderOpen />
+              Open local file
+              <input type="file" accept="video/*,audio/*,image/*,.json" onChange={file} />
+            </label>
+            {media && (
+              <>
+                <p>{media.name}</p>
+                <label className="setting">
+                  Media opacity
+                  <input
+                    aria-label="Media opacity"
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={media.amount}
+                    onChange={(e) => {
+                      media.amount = +e.target.value
+                      s.redraw()
+                    }}
+                  />
+                  {media.amount}%
+                </label>
+                <button
+                  className="option"
+                  onClick={() => {
+                    s.clearMedia()
+                    s.open(null)
+                  }}
+                >
+                  <X />
+                  Remove media
+                </button>
+              </>
+            )}
+            <p>
+              Media stays in this tab. Loading a new scene replaces it. Sets store the flame settings only.
+            </p>
+          </>
+        )}
+        {page === 'audio' && (
+          <>
+            <p>
+              {s.busy
+                ? 'Waiting for audio…'
+                : s.audio.name ||
+                  'Bass pushes the shape outward. High frequencies brighten the filaments. Adjust Audio gain in Effects.'}
+            </p>
+            <fieldset disabled={s.busy}>
+              <button className="option" onClick={() => s.listen('score')}>
+                <Disc />
+                Helix · Original score
+              </button>
+              <label className="option">
+                <FileAudio2 />
+                Local audio file
+                <input type="file" accept="audio/*" onChange={file} />
+              </label>
+              <button className="option" onClick={() => s.listen('mic')}>
+                <Mic />
+                Microphone / line in
+              </button>
+              <button className="option" onClick={() => s.listen('tab')}>
+                <AudioLines />
+                Shared tab audio
+              </button>
+              {s.audio.name && (
+                <button
+                  className="option"
+                  onClick={() => {
+                    s.silence()
+                    s.open(null)
+                  }}
+                >
+                  <X />
+                  Disconnect audio
+                </button>
+              )}
+            </fieldset>
+            <p>
+              Microphone and tab audio are analyzed locally without speaker monitoring. Only the sound of a
+              shared tab is used.
+            </p>
+          </>
+        )}
+        {page === 'set' && (
+          <>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                const name = String(new FormData(e.currentTarget).get('name')).trim()
+                if (name) {
+                  s.update({ name })
+                  s.open(null)
+                }
+              }}
+            >
+              <input
+                autoFocus
+                name="name"
+                required
+                defaultValue={s.set.name}
+                maxLength={38}
+                aria-label="Set name"
+              />
+              <button className="control">Rename</button>
+            </form>
+            <button className="option" onClick={() => s.export()}>
+              <Download />
+              Export set
+            </button>
+            <label className="option">
+              <FolderOpen />
+              Replace set from file
+              <input type="file" accept=".json" onChange={file} />
+            </label>
+            <p>
+              This browser remembers one set, including saved scenes, decks, favorites and MIDI mappings.
+              Export before opening another. Media files stay on your device.
+            </p>
+          </>
+        )}
+        {page === 'save' && (
+          <>
+            <p>
+              Save the current flame on deck {'AB'[s.set.side]} to {s.set.name}. Local media and live audio
+              are excluded.
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                const name = String(new FormData(e.currentTarget).get('name')).trim()
+                if (name) s.save(name)
+              }}
+            >
+              <input
+                required
+                name="name"
+                autoFocus
+                onFocus={(e) => e.target.select()}
+                maxLength={32}
+                aria-label="Scene name"
+                defaultValue={s.current.name.slice(0, 26) + ' edit'}
+              />
+              <button className="control">Save</button>
+            </form>
+          </>
+        )}
+        {page === 'output' && (
+          <>
+            <button className="option" onClick={() => s.output()}>
+              <MonitorUp />
+              {s.projection ? 'Focus' : 'Open'} projector window
+            </button>
+            {s.projection && (
+              <button className="option" onClick={() => s.closeOutput()}>
+                <X />
+                Close projector
+              </button>
+            )}
+            <button
+              className="option"
+              onClick={() => {
+                s.open(null)
+                s.fullscreen()
+              }}
+            >
+              <Maximize />
+              Full screen
+            </button>
+            <label className="setting">
+              <Monitor />
+              Resolution
+              <select
+                value={s.set.height}
+                disabled={s.recording}
+                onChange={(e) => s.resize(+e.target.value)}
+              >
+                {heights.map((h) => (
+                  <option key={h} value={h}>
+                    {Math.round((h * 16) / 9)} × {h}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="setting">
+              <Music2 />
+              Record connected audio
+              <input
+                type="checkbox"
+                checked={s.recordSound}
+                disabled={s.recording}
+                onChange={(e) => {
+                  s.recordSound = e.target.checked
+                  s.notify()
+                }}
+              />
+            </label>
+            <p>
+              Double-click the projector for full screen. Recording captures the clean feed at the selected
+              size. Connect audio before recording to include it.
+            </p>
+          </>
+        )}
+        {page === 'settings' && (
+          <>
+            <button className="option" onClick={() => s.open('shortcuts')}>
+              <Keyboard />
+              Gestures & shortcuts
+              <ChevronRight />
+            </button>
+            <button className="option" onClick={() => s.open('midi')}>
+              <SlidersHorizontal />
+              MIDI mapping
+              <ChevronRight />
+            </button>
+            <button className="option" onClick={() => s.open('output')}>
+              <Monitor />
+              Output & recording
+              <ChevronRight />
+            </button>
+            <button
+              className="option"
+              onClick={() => {
+                s.echo()
+                s.open(null)
+              }}
+            >
+              <AudioLines />
+              {s.gesture.state === 'off' ? 'Arm 8-beat gesture loop' : 'Clear gesture loop'}
+            </button>
+            <label className="setting">
+              Drift interval
+              <select value={s.set.cycle} onChange={(e) => s.update({ cycle: +e.target.value })}>
+                {[8, 16, 32, 64, 128].map((n) => (
+                  <option key={n} value={n}>
+                    {n} beats
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p>
+              Drift cycles through your favorites when at least two are marked. Otherwise it plays the
+              entire library.
+            </p>
+          </>
+        )}
+        {page === 'midi' && (
+          <>
+            <p>
+              {s.devices.length
+                ? s.devices.join(' · ')
+                : 'Connect a MIDI controller to map its continuous controls to this set.'}
+            </p>
+            <button className="option" onClick={() => s.connect()}>
+              <SlidersHorizontal />
+              Connect MIDI
+            </button>
+            {s.devices.length > 0 && (
+              <button
+                className="option"
+                onClick={() => {
+                  s.learn = true
+                  s.open(null)
+                }}
+              >
+                Learn controls
+              </button>
+            )}
+            {Object.entries(s.set.mappings).map(([id, key]) => (
+              <button
+                key={id}
+                className="option"
+                onClick={() => {
+                  const mappings = { ...s.set.mappings }
+                  delete mappings[id]
+                  s.update({ mappings })
+                }}
+              >
+                CC {id.split(':')[1]} → {key.replace('0.', 'A · ').replace('1.', 'B · ')}
+                <X />
+              </button>
+            ))}
+          </>
+        )}
+        {s.note && (
+          <p role="status" className="status">
+            {s.note}
+          </p>
+        )}
+      </div>
+    </dialog>
+  )
+}

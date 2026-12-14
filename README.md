@@ -1,267 +1,56 @@
-# FractalMachine.xyz 🔥
+# Fractal Machine
 
-A high-performance, real-time fractal flame generator powered by WebGPU technology. Create, customize, and share stunning fractal art with hardware-accelerated rendering and an intuitive React interface.
+An instrument for live projections, audiovisual improvisation and unattended playback. The opening image is already live. Press **M** for the two-deck studio and **?** for the controls.
 
-![Fractal Machine](electric-sheep/public/og.png)
+![Fractal Machine in performance mode](docs/performance.webp)
 
-## ✨ Features
+## Play a first set
 
-### 🎨 **Real-Time Fractal Generation**
-- **WebGPU-accelerated rendering** for smooth, real-time fractal computation
-- **Chaos game algorithm** implementation with parallel GPU processing
-- **Interactive parameter control** with instant visual feedback
-- **Multiple fractal variations** including Linear, Sinusoidal, Spherical, and more
+1. Click the waveform to hear *Helix*, a 16-bar score at 120 BPM. Draw through the image. Horizontal movement picks pitches, height changes the strike and pressure changes the bend on supported pens.
+2. Press **L**. The next stroke starts an eight-beat recording. When it repeats, drag over it to take control. Press **L** again to clear the loop.
+3. Use the glyphs or the arrow keys to move between scenes. The center glyph opens the palette. The vertical scales change flow and depth. Shift-drag to turn the cloud, Alt-drag to pan and scroll to zoom. On touchscreens, pinch and twist with two fingers.
+4. Turn on **Drift** for continuous playback. Mark two or more favorites in Studio to build a smaller rotation. Drift interval sets how long a scene holds between fades.
+5. Press **M**. Select a deck to edit it. Load scenes by clicking a thumbnail or dragging one to a deck. Selecting a deck leaves the live feed alone. Use the crossfader, **C** for a cut, or **Enter** for a timed fade. **T** taps tempo.
+6. For a show, use **Output → Open projector window**, move it to the second screen and double-click the image. Leave the control tab visible. **K** blacks out the master. **P** exports a PNG. **H** hides the performance interface. **F** opens the clean canvas full screen.
 
-### 🎯 **Advanced Controls**
-- **Transform editing** with visual overlay system
-- **Animation system** with customizable speed controls  
-- **Color palette selection** from dozens of built-in colormaps
-- **Post-processing effects** including gamma correction, hue/saturation shifts
-- **Zoom and pan** with mouse/touch controls
-- **Symmetry settings** with rotation and mirror options
+![Two-deck studio with live output and the scene library](docs/studio.webp)
 
-### 🤲 **Hand Tracking Control** *(Experimental)*
-- Control fractal transforms using **MediaPipe hand tracking**
-- **Gesture-based interaction** for immersive creative sessions
-- **Real-time hand position mapping** to transform parameters
-- Works in fullscreen mode for distraction-free creation
+## Local files and recording
 
-### 🖼️ **Gallery & Sharing**
-- **Public gallery** powered by Supabase database
-- **Save and share** your fractal creations with the community
-- **View statistics** and browse popular fractals
-- **Filtering and sorting** by creation date, popularity, and style
+Drop a local image or video on a deck, or open **Media**. A video loops silently. The **Media mix** slider reveals the underlying flame. Zoom, pan, spin, warp, hue, kaleidoscope, RGB split and the touch field act on the local source. Eject media to keep the flame. Cueing another scene also replaces that deck's media.
 
-### 📤 **Export Capabilities**
-- **High-quality PNG export** at full resolution
-- **Animated GIF generation** with customizable settings
-- **Batch processing** for creating fractal sequences
-- **Progress tracking** for long export operations
+Drop an audio file to loop it, or choose **Audio** for the score, a microphone, line input or shared tab audio. The audio is analyzed in the browser. Microphone and shared audio do not feed the speakers. Use the **Effects** tab to vary the response per deck. The BPM clock is independent of imported audio. Tap **T** to match a track.
 
-### 📱 **Cross-Platform Support**
-- **Responsive design** optimized for desktop and tablet
-- **Mobile detection** with appropriate user guidance
-- **Progressive Web App** (PWA) capabilities
-- **Touch-friendly controls** for tablet users
+Use **Output** to choose the resolution and optionally include connected audio. Connect it before starting a take. **Rec** starts recording, then stops and downloads the clip. Keep takes within available memory. The browser buffers encoded data until stop and chooses a supported format, normally WebM. Test on the performance device before a long set.
 
-## 🚀 Quick Start
+**Settings → MIDI mapping** connects to MIDI control change messages. Choose **Learn controls**, touch a highlighted parameter and move the hardware control. Click **Done** to perform. The channel and CC number map to a particular deck or the crossfader. Multiple devices sending the same channel and CC share the assignment.
 
-### Prerequisites
+## What survives a reload
 
-- **Node.js 18+** 
-- **WebGPU-compatible browser**:
-  - Chrome 113+ (recommended)
-  - Edge 113+
-  - Firefox Nightly (with WebGPU enabled)
-  - Safari Technology Preview (macOS 13.3+)
+The browser stores one versioned set with the two flame configurations, mixer settings, tempo, saved scenes, thumbnails, favorites and MIDI assignments. Export it from the folder menu before opening another set or moving computers. The local audio, images, videos, live inputs and gesture loop are session-only. Keep original media with your set. The portable HTML contains the built-in performance, fonts, score and scene library.
 
-### Installation
+The old online gallery, database routes, GIF export and camera tracking have been retired. This build uses no accounts, backend or environment variables. Existing hosted data is untouched. Historical public scene URLs do not restore gallery records in this version.
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/your-username/electric-sheep-gpu.git
-   cd electric-sheep-gpu
-   ```
+## Running the source
 
-2. **Navigate to the app directory**
-   ```bash
-   cd electric-sheep
-   ```
+Use Node 22.18 or later and a current browser with hardware-accelerated WebGL 2 and floating point render targets.
 
-3. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-4. **Set up environment variables** (for gallery features)
-   ```bash
-   cp .env.example .env.local
-   ```
-   
-   Edit `.env.local` with your Supabase credentials:
-   ```env
-   VITE_SUPABASE_URL=your-supabase-project-url
-   VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
-   ```
-
-5. **Start the development server**
-   ```bash
-   npm run dev
-   ```
-
-6. **Open your browser** to `http://localhost:5173`
-
-## 🏗️ Architecture
-
-### Core Components
-
-```
-electric-sheep/
-├── public/                    # WebGPU Engine & Static Assets
-│   ├── main.js               # Core WebGPU rendering engine
-│   ├── fractal_functions.js  # Fractal math & variations
-│   ├── colourmaps.js        # Color palette definitions
-│   └── ...
-├── src/
-│   ├── components/          # React UI Components
-│   │   ├── FractalViewer.tsx    # Main fractal interface
-│   │   ├── Gallery.tsx          # Community gallery
-│   │   ├── FullScreenViewer.tsx # Immersive mode
-│   │   └── ui/                  # Reusable UI components
-│   ├── hooks/              # Custom React hooks
-│   │   ├── useFractalStorage.ts # Supabase integration
-│   │   ├── useSEO.ts           # SEO management
-│   │   └── useMobileDetection.ts
-│   └── types/              # TypeScript definitions
-└── ...
-```
-
-### Technology Stack
-
-- **Frontend**: React 19.1.0 + TypeScript
-- **Build Tool**: Vite 6.3.5 with optimized config
-- **GPU Computing**: WebGPU API with WGSL compute shaders
-- **UI Framework**: Radix UI primitives with Tailwind CSS
-- **Backend**: Supabase (PostgreSQL + Storage)
-- **Hand Tracking**: MediaPipe Hands
-- **Deployment**: Vercel with custom configuration
-
-## 🎮 Usage Guide
-
-### Getting Started
-1. **Launch the app** and wait for the WebGPU engine to initialize
-2. **Generate your first fractal** using the "Randomize" button
-3. **Explore the controls** in the tabbed interface:
-   - **Controls**: Playback, animation, and generation
-   - **Visual**: Colors, zoom, and visual effects  
-   - **Transforms**: Edit individual fractal transforms
-   - **Advanced**: Symmetry, chain settings, and fine-tuning
-   - **Export**: Save and share your creations
-
-### Interactive Controls
-- **Click and drag** on the canvas to pan
-- **Scroll wheel** to zoom in/out
-- **Enable Transform Overlay** to see and manipulate transforms visually
-- **Toggle animations** for dynamic, evolving fractals
-
-### Saving Your Work
-1. Click **"Add to Gallery"** to save to the public database
-2. Add a **title and description** for your fractal
-3. **Export as PNG** for high-quality static images
-4. **Create animated GIFs** to capture fractal motion
-
-## 🗄️ Database Setup (Optional)
-
-For gallery functionality, set up a Supabase project:
-
-```sql
--- Create fractals table
-CREATE TABLE public.fractals (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  title TEXT NOT NULL DEFAULT 'Untitled Fractal',
-  description TEXT,
-  config JSONB NOT NULL,
-  transforms JSONB NOT NULL,
-  colormap TEXT NOT NULL DEFAULT 'gnuplot',
-  width INTEGER NOT NULL DEFAULT 1024,
-  height INTEGER NOT NULL DEFAULT 1024,
-  thumbnail_url TEXT,
-  full_image_url TEXT,
-  gif_url TEXT,
-  view_count INTEGER DEFAULT 0,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
-);
-
--- Create indexes for performance
-CREATE INDEX idx_fractals_created_at ON public.fractals(created_at DESC);
-CREATE INDEX idx_fractals_view_count ON public.fractals(view_count DESC);
-CREATE INDEX idx_fractals_config_gin ON public.fractals USING GIN (config);
-CREATE INDEX idx_fractals_transforms_gin ON public.fractals USING GIN (transforms);
-
--- Enable public access
-ALTER TABLE public.fractals DISABLE ROW LEVEL SECURITY;
-```
-
-## 🚀 Deployment
-
-### Vercel (Recommended)
-
-1. **Connect your GitHub repository** to Vercel
-2. **Configure build settings**:
-   - Build Command: `npm run build`
-   - Output Directory: `electric-sheep/dist`
-3. **Add environment variables** in Vercel dashboard
-4. **Deploy automatically** on git push
-
-The included `vercel.json` handles:
-- WebGPU required headers (COOP/COEP)
-- Proper MIME types for ES modules
-- Client-side routing configuration
-
-### Manual Deployment
-
-```bash
-# Build the project
+```sh
 cd electric-sheep
-npm run build
-
-# Deploy the dist/ folder to your preferred hosting service
+npm ci
+npm run dev
 ```
 
-## 🧬 Fractal Science
+| Command inside electric-sheep | Result |
+| --- | --- |
+| npm test | Preset, persistence, gesture and range checks |
+| npm run lint | React and TypeScript lint |
+| npm run build | Type check and build static files in dist |
+| npm run preview | Serve the production build locally |
+| npm run portable | Build a second, self-contained dist/Fractal-Machine.html |
 
-This application implements the **Fractal Flame algorithm** developed by Scott Draves:
+The existing app directory is the Vite project root for Vercel. Build with `npm run build` and publish `dist`. Use HTTPS or localhost for permission-dependent features. A browser can restrict MIDI, capture, local storage and projector windows when opening a local file directly. Performance depends on the GPU, browser, output dimensions and scene.
 
-- **Iterated Function Systems (IFS)** with nonlinear variations
-- **Chaos game rendering** with histogram accumulation  
-- **Weighted variation blending** for complex mathematical functions
-- **Color interpolation** using curated palettes
-- **Real-time parameter animation** for dynamic evolution
+[See how the flame, splat renderer and morph work](INSTRUMENT.md).
 
-### Supported Variations
-- Linear, Sinusoidal, Spherical, Swirl
-- Horseshoe, Polar, Handkerchief, Heart
-- Disc, Spiral, Hyperbolic, Diamond
-- Ex, Julia, Bent, Waves, Fisheye
-- And many more...
-
-## 🤝 Contributing
-
-We welcome contributions! Here's how to get started:
-
-1. **Fork the repository**
-2. **Create a feature branch**: `git checkout -b feature/amazing-feature`
-3. **Make your changes** and test thoroughly
-4. **Commit with clear messages**: `git commit -m 'Add amazing feature'`
-5. **Push to your branch**: `git push origin feature/amazing-feature`
-6. **Open a Pull Request**
-
-### Development Guidelines
-- Follow TypeScript best practices
-- Test WebGPU functionality across browsers
-- Maintain responsive design principles
-- Document new features and APIs
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- **Scott Draves** - Creator of the original Electric Sheep and Fractal Flame algorithm
-- **WebGPU Working Group** - For the amazing GPU computing standard
-- **React & Vite communities** - For excellent development tools
-- **Supabase team** - For the seamless backend solution
-
-## 📚 Additional Resources
-
-- [WebGPU Specification](https://www.w3.org/TR/webgpu/)
-- [Fractal Flame Algorithm Paper](https://flam3.com/flame_draves.pdf)
-- [Electric Sheep Project](https://electricsheep.org/)
-- [MediaPipe Hands Documentation](https://mediapipe.dev/solutions/hands)
-
----
-
-**Experience the beauty of mathematical art with real-time GPU acceleration** ✨
-
-Made with ❤️ for the creative coding community 
+Inspired by Scott Draves' fractal flames and Electric Sheep. *Helix* is an original instrumental generated with ElevenLabs Music for this project. Musical gestures are synthesized live with Web Audio. Type uses Inter, Unbounded and JetBrains Mono. Interface symbols include Lucide icons and procedural polar drawings.
