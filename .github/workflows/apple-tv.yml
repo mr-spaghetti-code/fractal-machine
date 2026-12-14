@@ -1,0 +1,28 @@
+name: Apple TV
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, codex/apple-tv]
+    paths:
+      - 'apple-tv/**'
+permissions:
+  contents: read
+jobs:
+  tvOS:
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the evolution engine, build for Apple TV and launch on Simulator
+        working-directory: apple-tv
+        run: bash verify.sh
+      - name: Save the tvOS builds and simulator captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fractal-Machine-tvOS
+          path: apple-tv/build/artifacts
+          retention-days: 14
+          if-no-files-found: ignore
