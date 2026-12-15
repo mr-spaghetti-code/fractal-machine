@@ -38,7 +38,7 @@ private struct Stream: RandomNumberGenerator {
 
 private struct Anchor {
     let preset: Preset
-    let start, phase, warp, scale, angle, hue, offset, symmetry: Float
+    let start, phase, warp, scale, angle, hue, offset, symmetry, lineage: Float
     let colors: [Vec]
 
     init(seed: UInt64, index: Int, first: Bool) {
@@ -47,7 +47,12 @@ private struct Anchor {
         var deck = Array(originals.indices)
         var shuffled = Stream(state: seed ^ (UInt64(bitPattern: Int64((index-slot)/count)) &* 0xa24baed4963ee407))
         deck.shuffle(using: &shuffled)
-        if first && (0..<count).contains(index) { deck.swapAt(0, deck.firstIndex(of: 0)!) }
+        if first && (0..<count).contains(index) {
+            deck.swapAt(0, deck.firstIndex(of: 0)!)
+            if let next = deck.firstIndex(where: { originals[$0].family >= firstFiber }) {
+                deck.swapAt(1, next)
+            }
+        }
         let p = originals[deck[slot]]
         var rng = Stream(state: seed &+ UInt64(bitPattern: Int64(index)) &* 0xd1342543de82ef95)
         let amount: Float = first && index == 0 ? 0 : 1
@@ -59,7 +64,8 @@ private struct Anchor {
         angle = p.angle + amount * rng.jitter(18)
         offset = amount * rng.jitter(3.14)
         hue = amount * rng.jitter(0.48)
-        symmetry = amount > 0 && rng.unit() < 0.17 ? Float(2 + rng.next() % 4) : p.symmetry
+        lineage = amount > 0 && rng.unit() < 0.8 ? rng.unit() : p.lineage
+        symmetry = amount > 0 && rng.unit() < (p.family >= firstFiber ? 0.04 : 0.17) ? Float(2 + rng.next() % 4) : p.symmetry
         let key = amount > 0 && rng.unit() < 0.4 ? Int(rng.next() % UInt64(gradients.count)) : p.palette
         colors = gradients[key]
     }
@@ -79,7 +85,7 @@ private struct Anchor {
             motion: Vec(phase + t * preset.speed, curl, zoom, tilt),
             space: Vec(depth, preset.yaw * rad + 0.27 * sin(v),
                        preset.pitch * rad + 0.21 * sin(u), preset.splat),
-            view: Vec(preset.x + 0.055 * sin(u), preset.y + 0.036 * sin(v), start, 0),
+            view: Vec(preset.x + 0.055 * sin(u), preset.y + 0.036 * sin(v), start, lineage),
             model: Vec(Float(preset.family), symmetry, preset.fold, 0)
         )
     }

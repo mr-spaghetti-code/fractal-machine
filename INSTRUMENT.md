@@ -27,17 +27,18 @@ For any fixed p the ratio u/v stays fixed as φ travels around a circle. Distinc
 
 With **Splat size** at zero, each GPU vertex contributes a point to a two-channel floating-point histogram. One channel accumulates weight and the other accumulates weight times palette position. The ratio gives local color. A logarithmic density curve, neighborhood samples at several scales and controlled history produce fine filaments and bloom.
 
-Raising **Splat size** draws an anisotropic Gaussian footprint in the point sprite. For the Hopf family the major axis follows a finite difference along the fiber. Other families use a secant from the last iteration, transported approximately through swirl and camera projection. Projected depth adjusts size and energy. Normalization compensates for the change in footprint area.
+Raising **Splat size** draws an anisotropic Gaussian footprint in the point sprite. For the Hopf family the major axis follows a finite difference along the fiber. Filaments use an azimuthal axis for the larger splats. Most other families use a secant from the last iteration, transported approximately through swirl and camera projection. Projected depth adjusts size and energy. Normalization compensates for the change in footprint area.
 
 This is an additive model of glowing matter. There is no learned scene, depth sorting or opaque surface reconstruction. The camera sees contributions from both sides of a cloud. That choice makes paths crossing each other part of the picture.
 
 ## Morphing without losing the filaments
 
-The same particle ID selects a paired trajectory on both decks. Each side consumes the same sequence of branch samples inside the 16-step orbit. A separate hash sets the time at which each particle starts its move. Given crossfader position t, use
+The same particle ID selects a paired trajectory on both decks. The classical 16-step orbits and the sampled filaments both start from this address. For pairs of filaments the departure time follows the transverse coordinate. Each of the 64 strips bends together, keeping dark space visible during the change. For other pairs a separate hash sets the departure time for each group of 32 particles. Given crossfader position t, use
 
 ```text
 width = 0.46 for related maps, 0.205 for different families
-s = (1 - width) * hash(id)
+order = ((strip * 23) mod 64 + 0.5) / 64 for filament pairs, hash(floor(id / 32)) otherwise
+s = (1 - width) * order
 u = smoothstep(s, s + width, t)
 P = (1 - u) * A + u * B
 ```
@@ -55,6 +56,18 @@ The next family is drawn with a penalty for recently seen forms. The new branch 
 ## Six more ways to inhabit space
 
 Opaline iterates three conformal disk maps. Gold Thread carries an iterated triangular cross-section around a 2–3 torus knot and twists it seven times along the way. Light Leak rolls a contracted sinusoidal graph into a strip of shifting caustics. Monolith chooses one of twenty addresses in a cube, using eight corners and twelve edge centers. Fiddlehead chooses between a growing stem and two side branches. Redshift mixes contracting orbits and inversions, then moves the result through a complex fractional linear map. Each shares the same particle and camera pipeline, so even Monolith can turn continuously into a translucent ribbon.
+
+## From a thread to a sheet of light
+
+The Filaments collection samples a two-dimensional distribution. The first coordinate runs along a curve. The second selects a strand and a place across it. Cubing a signed random offset concentrates the light on the center of each strand and leaves a softer halo at the edges. A few strands pass through additional rotations, shears or inversions. When a sheet folds over itself, more samples land on the same pixels and a bright seam appears.
+
+Try following the color through a crossing in **Filigree**. Pigment travels with the strand. In **Orrery**, nested orbits pass through an off-center vortex. In **Occultation**, a family of spirals passes through a fractional linear map and then a radial map. For radius r away from the numerical guard at zero, the new radius is 0.84r + a/r. Its minimum is 2√(0.84a), leaving a circular opening. **Arc Fault** alternates horizontal and vertical kicks. A tiny change in the kick strength changes where the next fold lands.
+
+Each branch inherits a number called `lineage`. It controls discrete choices such as strand count, how many kicks to apply and which lens to use. Evolve chooses it on the silent deck and keeps it still while the continuous parameters move. A saved scene preserves this value. Older sets load with zero, which leaves their original geometry intact.
+
+The renderer spreads 65,536 consecutive addresses over a jittered 1,024 by 64 grid. It varies the return path across successive grids and filters the density and pigment together. Sparse samples receive more smoothing. Dense crossings retain a sharper center.
+
+After editing the orbit functions in `electric-sheep/src/engine/points.vert` or the scene catalog, run `node --experimental-strip-types scripts/sync-apple-tv.mjs` from `electric-sheep`. Commit the generated catalog and orbit header. Apple TV builds directly from those files. The native frame layout, camera, filtering and presentation passes remain separate.
 
 ## Looking ahead in musical time
 

@@ -2,10 +2,13 @@ import Foundation
 
 precondition(MemoryLayout<Frame>.stride == 256 && MemoryLayout<Lane>.stride == 64)
 precondition(MemoryLayout<Frame>.offset(of: \.c0) == 176)
-precondition(Set(originals.map(\.family)) == Set(0...21))
+precondition(Set(originals.map(\.family)) == Set(0...29))
+precondition(originals.count == 42 && gradients.count == 18)
+precondition(originals.allSatisfy { (0...1).contains($0.lineage) && gradients.indices.contains($0.palette) })
 precondition(gradients.allSatisfy { $0.count == 5 })
 var show = Evolution(seed: 65, first: true)
 precondition(show.name == "Helix Bloom")
+precondition(show.sample().b.model.x >= Float(firstFiber))
 for index in -80...80 {
     let incoming = show.sample(at: Double(index) - 1e-9)
     let outgoing = show.sample(at: Double(index))

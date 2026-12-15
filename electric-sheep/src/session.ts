@@ -68,6 +68,7 @@ function parseScene(s: Scene) {
     palette: s.palette,
     phase: number(s.phase, -1e9, 1e9),
     seed: number(s.seed),
+    lineage: s.lineage === undefined ? 0 : number(s.lineage, 0, 1),
     x: number(s.x, -5, 5),
     y: number(s.y, -5, 5),
   }

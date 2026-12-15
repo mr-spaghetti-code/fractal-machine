@@ -1,4 +1,4 @@
-import { Evolution } from './direction/Evolution'
+import { Evolution, evolutionPool } from './direction/Evolution'
 import { Gesture } from './Gesture'
 import { openMedia } from './engine/LocalMedia'
 import { Renderer, freshFrame } from './engine/Renderer'
@@ -297,6 +297,19 @@ export class Studio {
   private fade = { start: 0, from: 0, to: 1, beats: 8 }
   private next = 0
   constructor() {
+    // A shared performance can start on Filigree without replacing the
+    // saved decks. openingMix keeps them intact until the player takes over.
+    if (new URLSearchParams(location.search).has('filaments')) {
+      const [a, b] = evolutionPool(factory, [], 'filaments')
+      this.set = {
+        ...this.set,
+        deck: [a, b],
+        side: 0,
+        mix: 0,
+        show: { ...this.set.show, collection: 'filaments' },
+      }
+      this.frame = freshFrame(this.set.deck)
+    }
     this.frame.mix = this.set.mix
     this.show.plan()
   }
@@ -424,8 +437,7 @@ export class Studio {
       if (this.evolving && !this.fading && !f.media.some(Boolean)) {
         this.generation++
         if (f.mix === 0 || f.mix === 1) {
-          const fav = this.set.favorites
-          const pool = this.library.filter((scene) => fav.length < 2 || fav.includes(scene.id))
+          const pool = evolutionPool(this.library, this.set.favorites, settings.collection)
           const branch = this.growth.breed(this.live, pool, settings.variation)
           this.load(branch, other(this.dominant), true)
         }

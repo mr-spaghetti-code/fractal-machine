@@ -56,6 +56,8 @@ inline float2 diffuse(texture2d<half> src, float2 uv, uint lod) {
 inline float3 shade(texture2d<half> src, float2 uv, constant Frame& f) {
     float2 v=readAt(src,uv,0.f), n=readAt(src,uv,1.f), l=readAt(src,uv,2.4f);
     float2 d=mix(.07f*v+.33f*n+.60f*l,.42f*v+.35f*n+.23f*l,f.light.y);
+    float fibers = filamentWeight(f);
+    if (fibers > 0.f) d=mix(d,filterRibbon(diffuse(src,uv,0),diffuse(src,uv,1),l),fibers);
     return develop(d,diffuse(src,uv,4),diffuse(src,uv,5),f);
 }
 

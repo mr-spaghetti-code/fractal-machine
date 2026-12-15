@@ -12,6 +12,12 @@ export const palettes = [
   ['Infrared', '#180646', '#73032b', '#ff1212', '#ff3928', '#ffeeb2'],
   ['Lunar', '#1f2236', '#6f768c', '#c5cfee', '#f1f7ff', '#ffffff'],
   ['Acid', '#034352', '#1c8d41', '#93e32a', '#fdee30', '#fffde4'],
+  ['Prism silk', '#9a77c7', '#58a8ee', '#bdec9b', '#e78e64', '#fffce8'],
+  ['Ember glass', '#76ff5c', '#e71e60', '#e53c25', '#fc7345', '#ffd3a5'],
+  ['Blueprint', '#14256b', '#085feb', '#42aaff', '#ccdfff', '#ffa986'],
+  ['Opal', '#533e91', '#ff3c97', '#99c3bf', '#feb742', '#ffedb5'],
+  ['Patina', '#072b41', '#1c9e87', '#b8fff0', '#ed6537', '#fff4dc'],
+  ['Porcelain', '#46212e', '#bb7046', '#fbecd5', '#8093ad', '#d7f1ff'],
 ]
 export const gradients = palettes.map(([, ...colors]) => 'linear-gradient(90deg,' + colors.join(',') + ')')
 const power = [0.66, 1.08, 1.04, 1.5, 2.2]
@@ -72,12 +78,22 @@ export const forms = [
   'Cube sponge',
   'Dendrite',
   'Möbius spiral',
+  'Shear bundle',
+  'Vortex shell',
+  'Aperture',
+  'Kicked rotor',
+  'Logarithmic fan',
+  'Circle mirrors',
+  'Torus fibers',
+  'Affine tree',
 ]
+export const firstFiber = 22
 export type Scene = Record<Param, number> & {
   id: string
   name: string
   family: number
   palette: number
+  lineage: number
   seed: number
   phase: number
   x: number
@@ -92,6 +108,7 @@ function make(name: string, family: number, palette: number, attrs: Partial<Scen
     name,
     family,
     palette,
+    lineage: 0,
     seed: 0,
     phase: 0,
     x: 0,
@@ -210,6 +227,111 @@ export const factory = [
     y: -0.14,
     x: -0.23,
   }),
+  make('Filigree', 22, 12, {
+    lineage: 0.17,
+    angle: -5,
+    zoom: 1.2,
+    phase: 9.9,
+    warp: 0.34,
+    exposure: 148,
+    glow: 10,
+    speed: 0.61,
+  }),
+  make('Orrery', 23, 13, {
+    lineage: 0.16,
+    zoom: 1.01,
+    angle: -5,
+    phase: 5,
+    warp: -0.16,
+    exposure: 116,
+    glow: 15,
+    speed: 0.64,
+  }),
+  make('Occultation', 24, 14, {
+    lineage: 0.141,
+    zoom: 1.53,
+    angle: 4,
+    phase: 6.9,
+    warp: 0.2,
+    exposure: 151,
+    glow: 23,
+    speed: 0.48,
+  }),
+  make('Arc Fault', 25, 15, {
+    lineage: 0.244,
+    angle: 68,
+    zoom: 1.52,
+    phase: 3.1,
+    warp: -0.46,
+    exposure: 152,
+    glow: 22,
+    speed: 0.46,
+  }),
+  make('Spindrift', 26, 16, {
+    lineage: 0.314,
+    angle: -15,
+    phase: 4.8,
+    warp: 0.26,
+    exposure: 98,
+    glow: 18,
+    speed: 0.59,
+  }),
+  make('Glasshouse', 27, 17, {
+    lineage: 0.318,
+    angle: 21,
+    phase: 1,
+    warp: -0.32,
+    exposure: 101,
+    glow: 10,
+    speed: 0.7,
+  }),
+  make('Catenary', 28, 12, {
+    lineage: 0.082,
+    angle: 16,
+    phase: 2.2,
+    lift: 23,
+    warp: 0.07,
+    exposure: 89,
+    glow: 12,
+    speed: 0.64,
+  }),
+  make('Rift', 29, 13, {
+    lineage: 0.276,
+    phase: 0.8,
+    warp: 0.15,
+    angle: -9,
+    exposure: 108,
+    glow: 13,
+    speed: 0.71,
+  }),
+  make('Undertow', 22, 16, {
+    lineage: 0.812,
+    angle: -23,
+    phase: 4.9,
+    warp: 0.49,
+    exposure: 113,
+    glow: 16,
+    speed: 0.58,
+  }),
+  make('Mercury', 25, 17, {
+    lineage: 0.597,
+    angle: -27,
+    phase: 8.6,
+    warp: -0.5,
+    exposure: 116,
+    glow: 12,
+    speed: 0.6,
+  }),
+  make('Fata Morgana', 23, 15, {
+    lineage: 0.769,
+    angle: 18,
+    phase: 3.3,
+    warp: -0.55,
+    exposure: 108,
+    glow: 14,
+    speed: 0.58,
+  }),
+  make('Limpet', 24, 4, { lineage: 0.412, phase: 2.1, warp: 0.8, exposure: 109, glow: 16, speed: 0.5 }),
 ]
 export const thumbOf = (scene: Scene) => scene.thumb || asset('/scenes/' + scene.id + '.webp')
 export const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v))
@@ -224,6 +346,7 @@ export function shuffleScene(scene: Scene): Scene {
     ...scene,
     name: forms[family] + ' ' + String(roll(100)).padStart(2, '0'),
     seed: Math.random() * 30,
+    lineage: Math.random(),
     family,
     palette: roll(palettes.length),
     x: 0,
@@ -232,10 +355,10 @@ export function shuffleScene(scene: Scene): Scene {
     warp: (roll(240) - 75) / 100,
     angle: roll(360) - 180,
     symmetry: Math.random() < 0.72 ? 1 : 2 + roll(5),
-    lift: family > 12 ? 100 : roll(70),
+    lift: family > 12 && family < firstFiber ? 100 : roll(70),
     yaw: roll(90) - 45,
     pitch: roll(90) - 45,
-    splat: family > 12 ? 2 + roll(4) : 0,
+    splat: family > 12 && family < firstFiber ? 2 + roll(4) : 0,
     hue: 0,
   }
 }

@@ -359,8 +359,8 @@ export function Dialog({ studio: s }: { studio: Studio }) {
         {page === 'evolution' && (
           <>
             <p>
-              Grow new flames from your current scene. Mark two or more favorites to choose the families
-              they inherit.
+              Each generation grows from the selected collection. Mark two or more favorites within it to
+              evolve only those scenes.
             </p>
             <button
               className={'option' + (s.evolving ? ' running' : '')}
@@ -373,6 +373,21 @@ export function Dialog({ studio: s }: { studio: Studio }) {
               <Disc />
               {s.evolving ? 'Stop evolving' : 'Start evolving'}
             </button>
+            <label className="setting">
+              Collection
+              <select
+                value={s.show.config.collection}
+                onChange={(e) => {
+                  const value = e.target.value
+                  if (value === 'all' || value === 'classic' || value === 'filaments')
+                    s.show.configure({ collection: value })
+                }}
+              >
+                <option value="all">All forms</option>
+                <option value="filaments">Filaments</option>
+                <option value="classic">Classic</option>
+              </select>
+            </label>
             <label className="setting">
               Generation length
               <select

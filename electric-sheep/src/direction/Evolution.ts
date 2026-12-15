@@ -1,4 +1,14 @@
-import { adjust, clamp, palettes, type Side, type Scene } from '../scenes.ts'
+import { adjust, clamp, firstFiber, palettes, type Side, type Scene } from '../scenes.ts'
+import type { Automation } from '../show.ts'
+
+export function evolutionPool(library: Scene[], favorites: string[], collection: Automation['collection']) {
+  const pool =
+    collection === 'all'
+      ? library
+      : library.filter((scene) => collection === 'filaments' ? scene.family >= firstFiber : scene.family < firstFiber)
+  const liked = pool.filter((scene) => favorites.includes(scene.id))
+  return liked.length >= 2 ? liked : pool
+}
 
 // Cubic B-splines are convex combinations. Both velocity and acceleration
 // agree at a knot, and even a very long performance stays in bounds.
@@ -45,12 +55,20 @@ export class Evolution {
   // that won't accumulate into runaway zoom, spin or clipping.
   breed(live: Scene, pool: readonly Scene[], amount: number) {
     const roll = () => this.roll()
+    // Alternate between ways of filling the frame, not just scene IDs.
+    // Operate strictly inside the caller's pool (including favorites).
+    const wantsFibers = this.recently.length === 0 ? live.family < firstFiber : roll() < 0.46
     let best = -Infinity
     let target = pool[0] ?? live
     for (const candidate of pool) {
       if (candidate.id === live.id && pool.length > 1) continue
       const age = this.recently.indexOf(candidate.family)
-      const rank = roll() - (age < 0 ? 0 : 1 - age * 0.14) - (candidate.family === live.family ? 1.2 : 0)
+      const match = candidate.family >= firstFiber === wantsFibers
+      const rank =
+        roll() +
+        (match ? 1.15 * amount : 0) -
+        (age < 0 ? 0 : 1 - age * 0.14) -
+        (candidate.family === live.family ? 1.2 : 0)
       if (rank > best) {
         best = rank
         target = candidate
@@ -60,11 +78,22 @@ export class Evolution {
     this.recently.length = Math.min(this.recently.length, 6)
     const delta = () => amount * (roll() * 2 - 1)
     const shape = target.family
+    const fiber = shape >= firstFiber
     const order =
-      roll() < amount * 0.28 ? (roll() < 0.45 ? 1 : 2 + Math.floor(roll() * 5)) : target.symmetry
-    const palette = roll() < amount * 0.62 ? Math.floor(roll() * palettes.length) : target.palette
+      roll() < amount * (fiber ? 0.06 : 0.19)
+        ? roll() < 0.45
+          ? 1
+          : 2 + Math.floor(roll() * 5)
+        : target.symmetry
+    const palette =
+      roll() < amount * (fiber ? 0.38 : 0.62) ? Math.floor(roll() * palettes.length) : target.palette
     return {
       ...target,
+      // These choices stay fixed while the flame is visible. Slow, continuous
+      // noise below can then move its folds without changing branch count.
+      lineage: roll() < amount ? roll() : target.lineage,
+      x: clamp(target.x + 0.29 * delta(), -5, 5),
+      y: clamp(target.y + 0.18 * delta(), -5, 5),
       phase: target.phase + 11 * delta(),
       seed: target.seed + 7 * delta(),
       yaw: adjust('yaw', target.yaw + 32 * delta()),
@@ -74,7 +103,7 @@ export class Evolution {
       speed: adjust('speed', target.speed * (1 + 0.33 * delta())),
       spin: adjust('spin', target.spin * (1 - 0.92 * amount)),
       angle: adjust('angle', target.angle + 18 * delta()),
-      zoom: adjust('zoom', target.zoom * Math.exp(delta() * 0.15)),
+      zoom: adjust('zoom', target.zoom * Math.exp(delta() * 0.23 + amount * 0.075)),
       glow: adjust('glow', target.glow + 7 * delta()),
       hue: adjust('hue', target.hue + 52 * delta()),
       symmetry: order,
@@ -106,7 +135,10 @@ export class Evolution {
       w = this.waves,
       j = i * 9
     // Seed changes the actual maps in the recurrence, not just the camera.
-    result.seed = source.seed + w[j] * 1.42
+    const fiber = source.family >= firstFiber
+    result.x = clamp(source.x + w[j + 8] * 0.15, -5, 5)
+    result.y = clamp(source.y + w[j + 6] * 0.09, -5, 5)
+    result.seed = source.seed + w[j] * (fiber ? 0.64 : 1.42)
     result.warp = clamp(source.warp + w[j + 1] * 0.57, -1.5, 2)
     result.zoom = clamp(source.zoom * Math.exp(0.22 * w[j + 2]), 0.25, 3)
     result.yaw = clamp(source.yaw + 32 * w[j + 3], -180, 180)

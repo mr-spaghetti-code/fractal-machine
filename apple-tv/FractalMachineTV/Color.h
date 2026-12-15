@@ -36,11 +36,23 @@ inline float3 glow(float2 samplePair, float gain, READ_FRAME Frame& f) {
     return paint(samplePair.y/max(.0001f,samplePair.x), f)*log(1.f+sqrt(samplePair.x*gain)*1.42f);
 }
 
+inline float filamentWeight(READ_FRAME Frame& f) {
+    return mix(step(22.f,f.a.model.x),step(22.f,f.b.model.x),f.canvas.w);
+}
+
+inline float2 filterRibbon(float2 core, float2 nearField, float2 wide) {
+    float edge = smoothstep(2.f,11.f,nearField.x);
+    return mix(.03f*core+.49f*nearField+.48f*wide,
+               .48f*core+.41f*nearField+.11f*wide, edge);
+}
+
 // The two channels store mass and mass-weighted tint. Filter these together
 // before dividing, so faint threads don't turn into colored rectangles.
 inline float3 develop(float2 d, float2 mid, float2 farField, READ_FRAME Frame& f) {
     float e = f.film.x*f.film.w;
-    float index = (d.y+.38f*mid.y)/max(.00001f,d.x+.38f*mid.x);
+    float fibers = filamentWeight(f);
+    float bleed = mix(.38f,.078f,fibers);
+    float index = (d.y+bleed*mid.y)/max(.00001f,d.x+bleed*mid.x);
     float y = log2(1.f+max(0.f,d.x*e));
     float3 light = paint(index,f)*y*.345f + .0072f*pow(y,2.52f);
     light += f.film.y*(.35f*glow(mid,e,f)+.23f*glow(farField,e,f));

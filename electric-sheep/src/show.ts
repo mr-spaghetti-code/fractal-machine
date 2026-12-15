@@ -21,6 +21,7 @@ export const keyFx: Record<string, MasterEffect> = {
 export type Automation = {
   treatment: number
   depth: number
+  collection: 'all' | 'classic' | 'filaments'
   variation: number
   period: number
   accents: number
@@ -34,6 +35,7 @@ export function defaultShow(): Automation {
   return {
     treatment: 0,
     depth: 0.76,
+    collection: 'all',
     variation: 0.8,
     period: 16,
     accents:
@@ -61,6 +63,7 @@ export function readShow(raw?: Automation): Automation {
   result.marks = {}
   const normalized = (v: number, fallback: number) => (Number.isFinite(v) ? clamp(v) : fallback)
   if ([0, 1, 2].includes(raw.treatment)) result.treatment = raw.treatment
+  if (raw.collection === 'classic' || raw.collection === 'filaments') result.collection = raw.collection
   result.variation = normalized(raw.variation, result.variation)
   result.accents = normalized(raw.accents, result.accents)
   if ([8, 16, 32, 64].includes(raw.period)) result.period = raw.period

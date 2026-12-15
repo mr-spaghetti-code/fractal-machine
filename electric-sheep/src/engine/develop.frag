@@ -7,7 +7,7 @@ uniform float amount,localGain;
 uniform vec4 localView,field;
 uniform vec2 offset;
 mat2 rotate(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
-uniform float norm, glow, exposure, hue, shift, aspect, density;
+uniform float norm, glow, exposure, hue, shift, aspect, density, fibers;
 uniform vec3 ramp[5];
 uniform vec3 folds;
 vec3 paint(float x){
@@ -37,7 +37,19 @@ vec3 develop(vec2 coord){
   vec2 m=soften(coord,4);
   vec2 f=soften(coord,5);
   vec2 d=mix(.07*v+.33*n+.60*l,.42*v+.35*n+.23*l,density);
-  float index=(d.g+.38*m.g)/max(.00001,d.r+.38*m.r);
+  if(fibers>0.){
+    // Use the local sample count to distinguish sparse light
+    // from a well-sampled ridge. A narrow kernel keeps the latter sharp.
+    vec2 smoothMass=soften(coord,1);
+    float edge=smoothstep(2.,11.,smoothMass.r);
+    vec2 core=soften(coord,0);
+    vec2 ribbon=mix(.03*core+.49*smoothMass+.48*l,
+                    .48*core+.41*smoothMass+.11*l,edge);
+    d=mix(d,ribbon,fibers);
+  }
+  // Keep a bright fiber's pigment separate from its surrounding bloom.
+  float bleed=mix(.38,.078,fibers);
+  float index=(d.g+bleed*m.g)/max(.00001,d.r+bleed*m.r);
   vec3 ink=paint(index);
   float e=exposure*norm;
   float lightness=log2(1.+max(0.,d.r*e));

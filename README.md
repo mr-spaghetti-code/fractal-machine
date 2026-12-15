@@ -30,7 +30,11 @@ Fractal Machine starts that way, in silence. Leave it running and the controls f
 
 ## Let a flame evolve
 
-**Evolve** works with or without a song. It varies the recurrence, camera, color and speed on smooth paths, grows a new branch on the other deck and morphs continuously. Each run starts from a fresh random path. Two or more favorites restrict the parent pool. **GEN** counts the generations of this run. Save the selected deck in Studio to capture its current variation.
+**Evolve** works with or without a song. It varies the recurrence, camera, color and speed on smooth paths, grows a new branch on the other deck and morphs continuously. Each run starts from a fresh random path. Two or more favorites within the selected collection restrict the parent pool. **GEN** counts the generations of this run. Save the selected deck in Studio to capture its current variation.
+
+[Open Filaments](https://www.fractalmachine.xyz/?filaments) to start with Filigree. Follow one colored strand through the fold, then watch for the smaller echoes that split off. The chevron beside Evolve opens **Collection**. Choose **Filaments** for the 12 new scenes, **Classic** for the original 30, or **All forms** for both. The choice takes effect on the next generation.
+
+![Filigree, Orrery, Occultation and Arc Fault rendered in Fractal Machine](docs/filaments.webp)
 
 In Studio the infinity symbol opens the same controls. Try 8 beats for quick mutations, 16 for live mixing and 64 for a slow installation. Generation lengths vary around that setting in four-beat increments. Evolve runs in Morph mode while active and takes over automatic scene selection. Cue a scene, take the crossfader or turn **Auto scenes** back on to return to the score. Local images and videos stay loaded until you eject them.
 
@@ -78,7 +82,7 @@ The old online gallery, database routes, GIF export and camera tracking have bee
 
 ## Apple TV
 
-The [native Metal app](apple-tv/) runs full screen on tvOS 16 or later. It opens on Helix Bloom the first time, then takes a fresh path through 22 flame families on each new launch. It runs offline and leaves the system screen saver settings alone.
+The [native Metal app](apple-tv/) runs full screen on tvOS 16 or later. It opens on Helix Bloom the first time, then takes a fresh path through 30 flame families on each new launch. It runs offline and leaves the system screen saver settings alone.
 
 On tvOS 17 or later, hold the center button to let sound in the room shape the flames. Choose a compatible iPhone or iPad through Continuity, or use a connected Bluetooth microphone. The Siri Remote’s own microphone is unavailable to apps. Audio is processed live and never saved.
 

@@ -37,6 +37,8 @@ struct Film {
         float2 v=mip[0].read(uv), n=mip[1].read(uv);
         float2 l=mix(mip[2].read(uv),mip[3].read(uv),.4f);
         float2 d=mix(.07f*v+.33f*n+.60f*l,.42f*v+.35f*n+.23f*l,f.light.y);
+        float fibers = filamentWeight(f);
+        if (fibers > 0.f) d=mix(d,filterRibbon(mip[0].diffuse(uv),mip[1].diffuse(uv),l),fibers);
         return develop(d,mip[4].diffuse(uv),mip[5].diffuse(uv),f);
     }
     void draw(const Frame& f, unsigned char* dst, int count) {

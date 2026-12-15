@@ -11,7 +11,7 @@ import {
   Play,
   SlidersVertical,
 } from 'lucide-react'
-import { clamp, type Scene } from '../scenes'
+import { clamp, factory, firstFiber, type Scene } from '../scenes'
 import type { Studio } from '../Studio'
 
 function rosette(index: number) {
@@ -31,18 +31,20 @@ function rosette(index: number) {
     [7, 2, 0.51, -0.35],
   ][index % 12]
   const pts = []
+  const filament = factory[index].family >= firstFiber
+  const phase = filament ? factory[index].lineage * 2 * Math.PI : 0
   for (let k = 0; k <= 864; k++) {
     const t = (k * Math.PI * 2) / 864
     const v = index >= 24 ? 0.52 : index >= 12 ? -0.48 : 0.0
     const angle = t * m + twist * Math.sin(t * n) + (index >= 24 ? 0.28 * Math.cos(3 * t) : 0)
     const len = 21 * (1 - r * (0.5 + 0.5 * Math.cos(n * t)))
-    const x = len * Math.cos(angle) + v * Math.sin(3 * t) * 5
-    const y = len * Math.sin(angle) + v * Math.cos(4 * t) * 6
+    const x = len * Math.cos(angle) + v * Math.sin(3 * t + phase) * 5
+    const y = len * Math.sin(angle) + v * Math.cos(4 * t - phase) * 6
     pts.push(x.toFixed(1) + ' ' + y.toFixed(1))
   }
   return 'M' + pts.join('L') + 'Z'
 }
-const paths = Array.from({ length: 30 }, (_, i) => rosette(i))
+const paths = factory.map((_, i) => rosette(i))
 function Glyph({ index }: { index: number }) {
   return (
     <svg className="glyph" viewBox="-24 -24 48 48" aria-hidden>

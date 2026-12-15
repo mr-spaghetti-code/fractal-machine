@@ -42,7 +42,7 @@ For a Mac-only preview, select an Apple TV simulator instead. The simulator buil
 
 ## How the artwork works
 
-A run shuffles 30 starting points across 22 orbit families. Each anchor gets a unique combination of camera, curvature, palette, phase and symmetry. The same random addresses feed both sides of a transition. Groups of 32 particles migrate at different times so detail survives the middle of the morph. Each flame has its own local time, which passes continuously through the handoff. The signed position makes it possible to retrace a sequence with the remote.
+A run shuffles 42 starting points across 30 families, including eight families of filaments. Each anchor gets a unique combination of camera, curvature, palette, phase, symmetry and a branch structure that stays fixed while the flame moves. The same random addresses feed both sides of a transition. Groups of 32 particles migrate at different times so detail survives the middle of the morph. Each flame has its own local time, which passes continuously through the handoff. The signed position makes it possible to retrace a sequence with the remote.
 
 Metal draws depth-weighted particles and elongated Gaussian splats into a two-channel floating-point texture. The two channels hold mass and accumulated tint. A pyramid of softened densities supplies the bloom. The renderer adapts its sample budget to GPU timing and limits work in flight. On a simulator without Metal, a lower-resolution CPU renderer uses the same orbit and color functions.
 

@@ -7,6 +7,7 @@ using uint = uint32_t;
 using float2 = float __attribute__((ext_vector_type(2)));
 using float3 = float __attribute__((ext_vector_type(3)));
 using float4 = float __attribute__((ext_vector_type(4)));
+using std::exp;
 using std::sin;
 using std::cos;
 using std::atan2;
@@ -37,6 +38,7 @@ inline float2 make2(float a,float b){return {a,b};}
 inline float3 make3(float a){return {a,a,a};}
 inline float3 make3(float2 p,float z){return {p.x,p.y,z};}
 inline float3 make3(float a,float b,float c){return {a,b,c};}
+inline float4 make4(float2 a,float b,float c){return {a.x,a.y,b,c};}
 inline float4 make4(float2 a,float2 b){return {a.x,a.y,b.x,b.y};}
 inline float4 make4(float3 a,float b){return {a.x,a.y,a.z,b};}
 #define float2(...) make2(__VA_ARGS__)

@@ -9,7 +9,7 @@ import mix from './mix.frag?raw'
 import dustV from './dust.vert?raw'
 import dustF from './dust.frag?raw'
 import decay from './decay.frag?raw'
-import { ramps, sides, clamp, type Scene } from '../scenes'
+import { ramps, sides, clamp, firstFiber, type Scene } from '../scenes'
 
 type GL = WebGL2RenderingContext
 export type Frame = {
@@ -172,6 +172,7 @@ export class Renderer {
       this.view[j] = s.x
       this.view[j + 1] = s.y
       this.view[j + 2] = s.seed
+      this.view[j + 3] = s.lineage
       this.model[i * 2] = s.family
       this.model[i * 2 + 1] = s.symmetry
       this.exposures[i] =
@@ -235,6 +236,7 @@ export class Renderer {
     const first = ramps[a.palette],
       second = ramps[b.palette]
     for (let i = 0; i < this.ramp.length; i++) this.ramp[i] = first[i] + (second[i] - first[i]) * t
+    gl.uniform1f(v.fibers, (a.family >= firstFiber ? 1 - t : 0) + (b.family >= firstFiber ? t : 0))
     gl.uniform3fv(v.ramp, this.ramp)
     gl.uniform1f(v.glow, (a.glow + (b.glow - a.glow) * t) * 0.01)
     gl.uniform1f(v.exposure, this.exposures[0] + (this.exposures[1] - this.exposures[0]) * t)
