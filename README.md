@@ -1,10 +1,23 @@
 # Fractal Machine
 
-[Open Fractal Machine](https://www.fractalmachine.xyz/) for live projections, audiovisual improvisation and unattended playback. Evolve starts silently as soon as you open the app. Leave it alone and the controls fade out. Move the pointer or touch the screen to bring them back. With reduced motion enabled, press Play to begin. Press **M** for the two-deck studio and **?** for the controls.
+[Open Fractal Machine](https://www.fractalmachine.xyz/) · [Watch the two-minute demo](https://www.fractalmachine.xyz/demo/) · [Read the field guide](https://www.fractalmachine.xyz/guide/) · [Build for Apple TV](apple-tv/)
 
-![Fractal Machine in performance mode](docs/performance.webp)
+I built Fractal Machine to bring back something I loved about Scott Draves’ *Electric Sheep* screensaver. You could look away for a minute and come back to an entirely different shape, then watch it slowly turn into something else.
 
-## Play a first set
+Fractal Machine starts that way, in silence. Leave it running and the controls fade away. Drop in a song and the flames follow the music. Open Studio and you can mix two visual decks, cue a change for the next drop and send the picture to a projector.
+
+[![Helix Bloom in performance mode. Open the two-minute demo.](docs/performance.webp)](https://www.fractalmachine.xyz/demo/)
+
+## Choose a way to play
+
+| Field guide | First steps |
+| --- | --- |
+| [Watch the flames](https://www.fractalmachine.xyz/guide/) | Open the browser app and let **Evolve** run. Move the pointer or touch the screen to bring the controls back. With reduced motion enabled, press Play to begin. |
+| [Visualize a song](https://www.fractalmachine.xyz/guide/music-visualizer/) | Drop in a local track and open **Score** to see the beat, energy and sections. Your files stay on your device. |
+| [Perform a live set](https://www.fractalmachine.xyz/guide/live-vj/) | Press **M** for Studio, **O** for a separate controller tab and **?** for shortcuts. |
+| [Run it on Apple TV](apple-tv/) | Build the native tvOS app in Xcode. Use the Siri Remote to travel between flames, change the pace or pause. |
+
+## Play a first set in the browser
 
 1. Click the waveform to hear *Helix*, a 16-bar score at 120 BPM. Draw through the image. Horizontal movement picks pitches, height changes the strike and pressure changes the bend on supported pens.
 2. Press **L**. The next stroke starts an eight-beat recording. When it repeats, drag over it to take control. Press **L** again to clear the loop.
@@ -63,7 +76,15 @@ Unattended evolution leaves your last manual deck mix intact on disk. The browse
 
 The old online gallery, database routes, GIF export and camera tracking have been retired. This build uses no accounts, backend or environment variables. Existing hosted data is untouched. Historical public scene URLs do not restore gallery records in this version.
 
-## Running the source
+## Apple TV
+
+The [native Metal app](apple-tv/) runs full screen on tvOS 16 or later. It opens on Helix Bloom the first time, then takes a fresh path through 22 flame families on each new launch. It runs offline and leaves the system screen saver settings alone.
+
+On tvOS 17 or later, hold the center button to let sound in the room shape the flames. Choose a compatible iPhone or iPad through Continuity, or use a connected Bluetooth microphone. The Siri Remote’s own microphone is unavailable to apps. Audio is processed live and never saved.
+
+[![The Apple TV app running in Simulator with the Siri Remote guide visible](docs/apple-tv.webp)](apple-tv/#run-on-your-apple-tv)
+
+## Run the web app locally
 
 Use Node 22.18 or later and a current browser with hardware-accelerated WebGL 2. Floating-point render targets give the best detail. The low-precision fallback reduces highlight range and disables accumulation between frames. The renderer has no WebGPU dependency.
 
