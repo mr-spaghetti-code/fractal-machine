@@ -16,7 +16,7 @@ vec3 optics(vec2 p){
   vec2 coord=border(.5+p/vec2(aspect,1.));
   vec3 base=texture(source,coord).rgb;
   if(lens.y>0.){
-    vec2 delta=p/vec2(aspect,1.)*lens.y*(.051+.033*dot(p,p)+.032*score.y);
+    vec2 delta=p/vec2(aspect,1.)*lens.y*(.058+.033*dot(p,p));
     vec3 red=texture(source,border(coord+delta)).rgb;
     vec3 gold=texture(source,border(coord+.52*delta)).rgb;
     vec3 blue=texture(source,border(coord-delta)).rgb;

@@ -193,3 +193,58 @@ test('A natural wrap keeps motion continuous and re-arms the opening cue', () =>
   assert.equal(tick(1 / 60).cue, null)
   assert.ok(tick(8).fx.energy < 0.1)
 })
+
+test('A drop gets one four-bar optical passage, including after a seek or tempo change', () => {
+  const map = song()
+  map.beats = Float32Array.from({ length: 96 }, (_, i) => i * 0.5)
+  map.beats[33] = 16.58
+  map.beats[47] = 23.4
+  for (const treatment of [0, 1, 2]) {
+    const d = new Director()
+    d.plan(map, factory, {}, treatment)
+    const frame = (beat, accents = 0.75) => {
+      const t = map.beats[beat]
+      const pulse = beat % 2
+      const s = { ...signal, section: Math.floor(t / 8), beat, treble: pulse, bass: 1 - pulse, drop: pulse }
+      const { mirror, prism, horizontal } = d.step(s, 1 / 60, { time: t, accents }).fx
+      return [mirror, prism, horizontal]
+    }
+    const dry = [0, 0, 0]
+    for (let i = 0; i <= 32; i++) assert.deepEqual(frame(i), dry)
+    const held = frame(34)
+    assert.ok(held[0] > 0.6 && held[1] > 0.08)
+    for (let i = 35; i <= 46; i++) assert.deepEqual(frame(i), held)
+    for (const i of [47, 33]) {
+      const half = frame(i)
+      assert.equal(half[0], held[0] / 2)
+      assert.equal(half[1], held[1] / 2)
+    }
+    for (let i = 48; i <= 63; i++) assert.deepEqual(frame(i), dry)
+    d.reset()
+    assert.deepEqual(frame(40), held)
+    assert.deepEqual(frame(40, 0), dry)
+  }
+})
+
+test('Live drums and lost beat lock cannot pivot, pulse or retrigger a held reflection', () => {
+  for (const hz of [30, 120]) {
+    const d = new Director()
+    const steps = hz / 2
+    let held
+    for (let i = 0; i <= steps * 40; i++) {
+      const beat = i / steps
+      const hit = beat % 1 < 0.25 ? 1 : 0
+      const s = {
+        ...signal, beat, confidence: beat > 11 && beat < 13 ? 0 : 1,
+        treble: hit, bass: 1 - hit, drop: hit, onset: hit, section: Math.floor(beat / 4),
+      }
+      const { mirror, prism, horizontal } = d.step(s, 1 / hz, {}).fx
+      if (beat < 8 || beat > 24) assert.deepEqual([mirror, prism], [0, 0])
+      if (beat === 11) {
+        held = [mirror, prism, horizontal]
+        assert.ok(mirror > 0.8 && prism > 0.1 && horizontal === 1)
+      }
+      if (beat >= 11 && beat <= 21) assert.deepEqual([mirror, prism, horizontal], held)
+    }
+  }
+})

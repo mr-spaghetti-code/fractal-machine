@@ -1,3 +1,5 @@
+import { beatAt } from '../music/playback.ts'
+import { planReflections, Reflections } from './Reflections.ts'
 import { Accents } from './Accents.ts'
 import { clamp, factory, type Scene } from '../scenes.ts'
 import type { Signal, SongMap } from '../music/types.ts'
@@ -74,6 +76,8 @@ export class Director {
   private cast = new Casting(factory)
   private out = neutral()
   private accents = new Accents()
+  private reflections = new Reflections()
+  private passages: number[] = []
   private treatment = 0
   private last?: Cue
   private time = -1
@@ -94,6 +98,8 @@ export class Director {
     treatment = 0,
   ) {
     if (map !== this.map) this.reset()
+    if (map !== this.map || treatment !== this.treatment)
+      this.passages = map ? planReflections(map, treatment) : []
     this.map = map
     this.treatment = treatment
     this.cast = new Casting(scenePool)
@@ -105,6 +111,7 @@ export class Director {
   reset() {
     this.out = neutral()
     this.accents = new Accents()
+    this.reflections = new Reflections()
     this.time = this.liveSection = -1
     this.last = undefined
     this.liveBeats = this.liveSequence = this.phase = 0
@@ -237,14 +244,19 @@ export class Director {
     const bright = hit * (0.36 + 0.64 * air)
     const fx = out.fx
 
-    this.accents.step(s, dt, treatment)
+    this.accents.step(s, dt)
     const accent = clamp(options.accents ?? 0.84) * gain
     fx.flash = this.accents.flash * accent
-    // Keep the continuous reflection in Prism independent of the
-    // transient folds so a long mirror doesn't flip axes mid-phrase.
-    fx.horizontal = prism || accent === 0 ? 0 : this.accents.horizontal
-    const corridor = smoothstep((e - 0.58) * 3.7) * smoothstep((0.52 - arc) * 1.8)
-    const facets = prism ? Math.max(smoothstep((build - 0.52) * 3.3), corridor, lift) : 0
+    const passage =
+      this.map && time !== undefined
+        ? this.reflections.mapped(this.passages, beatAt(this.map, time))
+        : this.reflections.live(s, dt, treatment, e)
+    // Lock symmetry and dispersion together. No transient (including
+    // another drop) changes either lens until the phrase has finished.
+    const mix = passage * accent
+    fx.horizontal = mix > 0 ? this.reflections.horizontal : 0
+    fx.mirror = passage * clamp(accent * (prism ? 1.35 : echo ? 1.05 : 1.24))
+    fx.prism = mix * (prism ? 0.49 : echo ? 0.12 : 0.2)
     fx.hit = hit * gain
     fx.build = build * gain
     fx.energy = e * gain
@@ -262,10 +274,6 @@ export class Director {
       0.035,
       0.23,
     )
-    const fold = this.accents.mirror * accent * (echo ? 1.18 : 1.42)
-    const intensity = clamp(Math.max(fold, gain * 0.93 * facets))
-    fx.mirror = follow(fx.mirror, intensity, dt, fold > 0.01 ? 0.028 : 0.16, prism ? 0.36 : 0.085)
-    if (fx.mirror < 0.0001) fx.mirror = 0
     fx.echo = follow(
       fx.echo,
       gain *
@@ -275,13 +283,6 @@ export class Director {
       dt,
       0.23,
       0.52,
-    )
-    fx.prism = follow(
-      fx.prism,
-      gain * clamp(high * (0.16 * air + 0.3 * bright + 0.27 * build + 0.46 * lift)),
-      dt,
-      0.044,
-      0.19,
     )
     fx.flare = follow(
       fx.flare,

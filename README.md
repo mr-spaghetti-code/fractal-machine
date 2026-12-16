@@ -40,7 +40,7 @@ The formula above the Evolve controls names the operations in the incoming flame
 
 - **Variation** sets the overall amount of change. **Map mutation** scales how strongly the new formula reshapes the next generation. Set Map mutation to zero to keep the selected parents’ equations.
 - **Auto zoom** lets the camera pull back in silence. Sustained bass and rising energy bring it closer. Both decks share the motion during a transition. Set Auto zoom to zero to keep manual framing.
-- **Beat accents** controls the separate flashes and reflections on musical hits.
+- **Beat accents** controls flashes on hits and reflections that last four bars.
 
 In Studio the infinity symbol opens the same controls. Try 8 beats for quick mutations, 16 for live mixing and 64 for a slow installation. Generation lengths vary around that setting in four-beat increments. Evolve runs in Morph mode while active and takes over automatic scene selection. Cue a scene, take the crossfader or turn **Auto scenes** back on to return to the score. Local images and videos stay loaded until you eject them.
 
@@ -66,7 +66,7 @@ Drop a song or choose **Audio → Local audio file**. It plays immediately while
 
 ## Play the optics
 
-**Accents** in Master FX controls bursts of light and mirrored images triggered by bass, attacks, downbeats and section changes. Performance settings expose the same slider under **Beat accents**. Zero removes these extra flashes and reflections. Lower the Score intensity to reduce the rest of the musical modulation. **Bypass** disables master optics.
+**Accents** in Master FX controls flashes on hits and the mirror and prism that come in together for four bars. The reflection eases in over two beats, holds one axis and color split for three bars, then fades over two beats. Play *Helix* to see it from 0:16 to 0:24. Performance settings expose the same slider under **Beat accents**. Zero removes these extra flashes and reflections. Lower the Score intensity to reduce the rest of the musical modulation. **Bypass** disables master optics.
 
 Hold **Z** for bloom, **X** for waves, **V** for a folding mirror, **N** for feedback, **J** for spectral dispersion and **G** for lens streaks. Touch the image while holding X or V. The waves originate at your finger and the mirror tilts with the stroke. An eight-beat gesture loop plays the same path back. The six pads under **Master FX** have the same action. Set a sustained floor with their sliders. The segmented meters show combined manual and musical amounts. Bypass removes the optical pass, and Reset FX clears the manual levels.
 
