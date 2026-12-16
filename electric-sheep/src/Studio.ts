@@ -433,12 +433,14 @@ export class Studio {
     const songMotion = Boolean(this.audio.name && settings.auto && !this.autopilot)
     const amount = settings.variation * (this.evolving ? 1 : songMotion ? 0.49 : 0)
     if (this.playing) {
-      this.growth.advance(dt, this.show.syncTempo || this.set.bpm, amount, settings.period)
+      this.growth.advance(dt, this.show.syncTempo || this.set.bpm, amount, settings.period,
+        this.evolving || songMotion ? settings.camera : 0,
+        this.audio.name ? this.audio.music.signal : undefined, settings.depth)
       if (this.evolving && !this.fading && !f.media.some(Boolean)) {
         this.generation++
         if (f.mix === 0 || f.mix === 1) {
           const pool = evolutionPool(this.library, this.set.favorites, settings.collection)
-          const branch = this.growth.breed(this.live, pool, settings.variation)
+          const branch = this.growth.breed(this.live, pool, settings.variation, settings.mutation)
           this.load(branch, other(this.dominant), true)
         }
         this.autoFade(true, this.growth.duration(settings.period))

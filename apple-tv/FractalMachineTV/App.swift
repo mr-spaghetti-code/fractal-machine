@@ -23,6 +23,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
 private final class Gallery: UIViewController {
     private var player: Evolution
+    private var framing = Framing()
     private let renderer: Renderer
     private let guide = Guide()
     private var link: CADisplayLink?
@@ -141,9 +142,10 @@ private final class Gallery: UIViewController {
         let dt = min(0.2, now - (previous ?? now))
         previous = now
         let sound = listener?.sound ?? RoomSound()
+        if !player.paused { framing.advance(dt, sound: sound) }
         player.advance(seconds: dt * (1 + Double(sound.energy) * 0.62))
         let elapsed = min(0.25, now - (lastDraw ?? now))
-        if renderer.draw(sound.illuminate(player.sample()), elapsed: elapsed, reset: needsClear) {
+        if renderer.draw(framing.apply(sound.illuminate(player.sample())), elapsed: elapsed, reset: needsClear) {
             lastDraw = now
             needsClear = false
             timer.isPaused = player.paused

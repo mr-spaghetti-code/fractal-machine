@@ -74,7 +74,7 @@ const orbit = shader
   .replace('mat2(c,s,-s,c)', 'mat2(vec2(c,s),vec2(-s,c))')
   .replace('orbit(int lane,out vec2 tangent)', 'orbit(Lane lane, uint address, thread vec2& tangent)')
   .replaceAll(/model\[lane\]\.([xy])/g, 'int(lane.model.$1)')
-  .replaceAll(/(view|space|motion)\[lane\]/g, 'lane.$1')
+  .replaceAll(/(view|space|motion|opA|opB|opC|graph)\[lane\]/g, 'lane.$1')
   .replaceAll('uint(gl_VertexID)+tick*19785664u', 'address')
   .replace('state=address;', 'uint state=address;')
   .replaceAll('rand()', 'nextRandom(state)')

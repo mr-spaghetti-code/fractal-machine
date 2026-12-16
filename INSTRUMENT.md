@@ -53,6 +53,27 @@ Each run chooses a random seed. For each independent parameter, a hash of that s
 
 The next family is drawn with a penalty for recently seen forms. The new branch inherits a little of the previous warp and takes its camera and exposure reference from the new parent. Parameters are bounded relative to the parent so hours of mutation cannot compound into an invisible point or a completely blown-out field.
 
+## Evolving the equation
+
+Each generated scene stores a small program of three maps. A map has an operation, a local axis, a strength and an eccentricity. For example, a kick applies two successive sinusoidal shears. A Joukowski map combines a complex coordinate with a softened reciprocal. A fold brings the two sides of a curved crease together. The local coordinate axes move continuously.
+
+The connection rule matters as much as the choice of maps.
+
+| Rule | How a sample moves |
+| --- | --- |
+| Cascade | Apply A, then B, then C. |
+| Fork | Apply A and send each address through either B or C. |
+| Recursion | Start with A. An address selects up to three contracting returns through B or C. |
+| Feedback | Alternate B, A, B with a contribution from the initial result of A at each step. Finish with C. |
+| Reflection | Reflect some addresses between B and C after applying A. |
+| Splice | Insert A at steps 11 and 14 of the chaos game or into the sheet that generates the secondary filaments. Then apply B and C. |
+
+The search keeps one inherited operation when a parent is available. It replaces a different operation and can borrow a map from a saved scene or an earlier generation. The operators can also trade places. A trial compares seven programs using the same 80 addresses at two phases per program. A 12 by 8 grid measures occupied cells and concentrations. The search penalizes clipping and near-collapse. Quadrant masses, spread, covariance and coverage form a signature for comparison with the last three winners. This is a sample of the attractor, so distant phases can still surprise you.
+
+The search runs on the CPU once per new branch. Its small WebAssembly module and the native C++ code use the same trajectory functions as the two GPU programs. The renderer reads the winning coefficients as uniforms. No pixels need to come back from the GPU and no new shader is compiled on a transition. Imported sets validate the 16 numbers of a formula. Older scenes keep their original maps.
+
+The camera uses two cosines with angular frequencies of 0.177 and 0.093 radians per second. It adds their offsets in log magnification, so a pullback has the same proportion at different manual zoom settings. Audio passes through two smoothing stages before reaching the camera. The web version can use the upcoming build from an analyzed file. The TV version measures the room as it plays. Both keep the beat effects separate from this long movement.
+
 ## Six more ways to inhabit space
 
 Opaline iterates three conformal disk maps. Gold Thread carries an iterated triangular cross-section around a 2–3 torus knot and twists it seven times along the way. Light Leak rolls a contracted sinusoidal graph into a strip of shifting caustics. Monolith chooses one of twenty addresses in a cube, using eight corners and twelve edge centers. Fiddlehead chooses between a growing stem and two side branches. Redshift mixes contracting orbits and inversions, then moves the result through a complex fractional linear map. Each shares the same particle and camera pipeline, so even Monolith can turn continuously into a translucent ribbon.
@@ -67,7 +88,7 @@ Each branch inherits a number called `lineage`. It controls discrete choices suc
 
 The renderer spreads 65,536 consecutive addresses over a jittered 1,024 by 64 grid. It varies the return path across successive grids and filters the density and pigment together. Sparse samples receive more smoothing. Dense crossings retain a sharper center.
 
-After editing the orbit functions in `electric-sheep/src/engine/points.vert` or the scene catalog, run `node --experimental-strip-types scripts/sync-apple-tv.mjs` from `electric-sheep`. Commit the generated catalog and orbit header. Apple TV builds directly from those files. The native frame layout, camera, filtering and presentation passes remain separate.
+After editing `points.vert`, the scene catalog or `Discovery.h`, run `npm run sync` from `electric-sheep` with LLVM Clang and wasm-ld on your PATH. Set CXX to the LLVM clang++ binary if necessary. Commit the generated catalog, orbit header and `discovery.wasm`. A normal web build uses the checked-in module. Apple TV builds directly from those files. The native frame layout, camera, filtering and presentation passes remain separate.
 
 ## Looking ahead in musical time
 

@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc -b",
+    "sync": "node --experimental-strip-types scripts/sync-apple-tv.mjs && sh scripts/build-discovery.sh",
     "portable": "npm run build && node scripts/standalone.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },

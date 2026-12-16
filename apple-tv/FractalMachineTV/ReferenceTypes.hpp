@@ -1,12 +1,25 @@
 // Clang's vector swizzles let the CPU preview use exactly the Metal orbit code.
 #pragma once
+#ifdef __wasm__
+// A freestanding build shares the exact shader equations with the browser's
+// small selection pass. Trig functions come from the JavaScript Math object.
+using uint = unsigned int;
+extern "C" float sinf(float), cosf(float), atan2f(float,float), expf(float), fmodf(float,float);
+inline float sin(float a){return sinf(a);}
+inline float cos(float a){return cosf(a);}
+inline float atan2(float a,float b){return atan2f(a,b);}
+inline float exp(float a){return expf(a);}
+inline float fmod(float a,float b){return fmodf(a,b);}
+inline float sqrt(float a){return __builtin_sqrtf(a);}
+inline float floor(float a){return __builtin_floorf(a);}
+inline float abs(float a){return __builtin_fabsf(a);}
+inline float max(float a,float b){return a>b?a:b;}
+inline float min(float a,float b){return a<b?a:b;}
+#else
 #include <cmath>
 #include <algorithm>
 #include <cstdint>
 using uint = uint32_t;
-using float2 = float __attribute__((ext_vector_type(2)));
-using float3 = float __attribute__((ext_vector_type(3)));
-using float4 = float __attribute__((ext_vector_type(4)));
 using std::exp;
 using std::sin;
 using std::cos;
@@ -17,6 +30,10 @@ using std::sqrt;
 using std::floor;
 using std::max;
 using std::min;
+#endif
+using float2 = float __attribute__((ext_vector_type(2)));
+using float3 = float __attribute__((ext_vector_type(3)));
+using float4 = float __attribute__((ext_vector_type(4)));
 struct Rotation {
     float2 a, b;
     Rotation(float2 x, float2 y) : a(x), b(y) {}

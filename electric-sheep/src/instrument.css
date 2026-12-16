@@ -960,3 +960,19 @@
     display: none;
   }
 }
+
+.formula-line {
+  display: grid;
+  gap: 7px;
+  padding: 6px 0 15px;
+}
+.formula-line span {
+  font: 11px var(--mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--a);
+}
+.formula-line strong {
+  font: 450 clamp(13px, 3.7vw, 17px) var(--mono);
+  overflow-wrap: anywhere;
+}

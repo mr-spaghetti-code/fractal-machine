@@ -14,6 +14,7 @@ struct Lane {
     float4 space;   // depth, yaw, pitch, splat width
     float4 view;    // offset, seed, lineage
     float4 model;   // family, symmetry, kaleidoscope count, reserved
+    float4 opA, opB, opC, graph;
 };
 
 struct Frame {
@@ -55,10 +56,74 @@ inline uint stripOf(uint address){return ((address>>5u)*37u)&63u;}
 inline float departure(uint address){
   return (float((stripOf(address)*23u)&63u)+.5f)/64.f;
 }
+// Each gene defines a map in a moving local chart. In order: operation,
+// axis angle, strength, eccentricity. There are no discontinuous angle cuts.
+inline float2 variation(float2 p,float4 gene,float clockPhase){
+  float e=gene.w;
+  float wave=sin(clockPhase+gene.y);
+  float angle=gene.y+.18f*wave;
+  Rotation basis=rot(angle);
+  float2 q=basis*p;
+  float x=q.x,y=q.y,r=dot(q,q);
+  int op=int(gene.x);
+  if(op==1){
+    // A symplectic kick. Alternating shears preserve local area.
+    q.x+=.55f*sin((2.4f+e)*y+.55f*wave);
+    q.y+=.52f*sin(3.1f*q.x+e-.43f*wave);
+  }else if(op==2){
+    // A softened pole with a moving center.
+    float2 o=float2(.48f*e,.27f*wave);
+    float2 d=q-o;
+    q=o+d*(1.26f+.19f*wave)/(.18f+dot(d,d));
+  }else if(op==3){
+    // A displaced fractional linear transformation.
+    float2 d=float2(.41f+.16f*e,.24f*wave);
+    q=cmul(q+d,inv(float2(1.f,0.f)+cmul(q,d*float2(1.f,-1.f))))-d;
+  }else if(op==4){
+    // Wrap a strip onto a funnel without a seam.
+    q=(.94f+.52f*y/(1.f+.23f*y*y))*polar(x*(1.93f+.56f*e)+.28f*wave);
+  }else if(op==5){
+    // A quadratic complex map with a bounded outer lobe.
+    q=cmul(q,q)*(1.7f/(.95f+r))+float2(.31f*e,.29f*wave);
+  }else if(op==6){
+    // A localized vortex leaves the outskirts almost untouched.
+    float2 o=float2(.51f*e,.29f*wave);
+    float2 d=q-o;
+    q=o+rot((1.94f+1.11f*e)/(.34f+dot(d,d)))*d;
+  }else if(op==7){
+    // Fold along a bent crease.
+    float bend=.3f*sin(2.8f*x+wave)+.23f*e;
+    q.y=sqrt((y-bend)*(y-bend)+.002f)+bend-.47f;
+    q.x+=.38f*sin(2.7f*q.y+e);
+  }else if(op==8){
+    // A regularized Joukowski map forms two distinct cusps.
+    q=.82f*q+(.37f+.16f*e)*float2(x,-y)/(.084f+r)+float2(0.f,.16f*wave);
+  }else if(op==9){
+    // An elliptic cross-section twisted out of plane.
+    float s=2.8f*x+.55f*wave;
+    q=float2(x+.35f*sin(2.7f*y+e),y*cos(s)+.37f*sin(s));
+  }else if(op==10){
+    // Spin a succession of annuli in opposite directions.
+    q=rot((1.03f+.48f*e)*sin(3.6f*sqrt(r)+wave))*q;
+  }else if(op==11){
+    // Bilinear shear followed by a parabolic return.
+    q=float2(.92f*x+.57f*x*y/(.63f+r),y+.88f*x*x/(.57f+x*x)-.39f);
+    q.x+=.38f*sin((2.8f+e)*q.y+wave);
+  }else{
+    // Complex sine, with rational approximants for the hyperbolic factors.
+    float v=y*rsqrt(1.f+.64f*y*y);
+    q=float2(sin(x*(1.66f+.35f*e)+.33f*wave)*(.94f+.48f*v*v),
+           cos(1.45f*x+.22f*wave)*v*1.27f);
+  }
+  // Only compress the tail near a singularity. Keep the inner drawing open.
+  q*=rsqrt(1.f+.036f*dot(q,q));
+  return mix(p,rot(-angle)*q,gene.z);
+}
+
 // A continuous coordinate runs along each fiber. A separate, discrete
 // address picks the ribbon and its pigment. Only the transverse coordinate
 // has a little scatter, so the line survives magnification.
-inline float4 filament(int family, float u, float v, float noise, float phase, float t, float seed, float w, float gene){
+inline float4 filament(int family, float u, float v, float noise, float phase, float t, float seed, float w, float gene, float4 splice, float strength){
   float h=fract(gene*17.37f), j=fract(gene*39.13f), k=fract(gene*7.23f);
   float a=sin(.235f*t+seed), b=sin(.176f*t+.81f*seed), c=cos(.29f*t-.52f*seed);
   float turn=6.2831853f;
@@ -216,6 +281,9 @@ inline float4 filament(int family, float u, float v, float noise, float phase, f
     p.y+=.36f*sin(2.9f*p.x+b);
     p.x+=.29f*sin(2.4f*p.y+.4f*t);
   }
+  // In a splice, alter the generating sheet itself. Every daughter
+  // curve then inherits the changed geometry through its own return map.
+  if(strength>0.f) p=mix(p,variation(p,splice,.18f*t),strength);
   if(satellite>0.f){
     // Branches share a parent curve but have different magnifications,
     // orientations and pigment histories. The weights are independent of time.
@@ -258,6 +326,64 @@ inline float4 filament(int family, float u, float v, float noise, float phase, f
   }
   return float4(p,z,clamp(color,.002f,.998f));
 }
+// A small iterated function system over an incoming orbit or ribbon.
+// The address chooses a path once. Only continuous coefficients move.
+inline float4 compose(float3 pos,float value,float4 A,float4 B,float4 C,float4 graph,float draw,float t){
+  float clockPhase=.21f*t+graph.w;
+  float2 inputXY=pos.xy;
+  int routeId=int(graph.y);
+  float2 p=routeId==5 ? inputXY : variation(inputXY,A,clockPhase);
+  float pigment=value;
+  float skew=graph.z, drift=sin(.77f*clockPhase);
+  if(routeId==0){
+    p=variation(p,B,-.81f*clockPhase);
+    p=variation(p,C,clockPhase+.75f);
+  }else if(routeId==1){
+    // Two children of a common ancestor. Each gets its own axis and tint.
+    float branch=step(.5f+.18f*skew,draw);
+    float signX=branch*2.f-1.f;
+    p=variation(p,mix(B,C,branch),clockPhase+signX);
+    p=rot(.45f*signX*skew)*p*.87f+signX*float2(.53f,.18f*drift);
+    pigment=mix(value,branch,.33f);
+  }else if(routeId==2){
+    // Feed the result back through either of two contractions. Repeated
+    // addresses draw miniatures at three scales inside the larger form.
+    float code=floor(draw*draw*8.f);
+    for(int i=0;i<3;i++){
+      if(code<1.f)break;
+      float bit=code-2.f*floor(.5f*code);
+      float side=bit*2.f-1.f;
+      p=variation(p,mix(B,C,bit),.68f*clockPhase+side);
+      p=rot(side*(.7f+.52f*skew))*p*.64f+float2(.62f*side,.28f*drift);
+      pigment=mix(pigment,bit,.22f);
+      code=floor(.5f*code);
+    }
+  }else if(routeId==3){
+    // Compile an alternating return word, then focus the result through C.
+    float2 base=p;
+    for(int i=0;i<3;i++){
+      p=variation(p,i==1?A:B,clockPhase+float(i)*.83f);
+      p=mix(p,base,.19f+.09f*skew);
+    }
+    p=variation(p,C,-.53f*clockPhase);
+  }else if(routeId==4){
+    // Reflect one branch between two maps.
+    float branch=step(.5f,draw);
+    p=variation(p,B,clockPhase*.71f);
+    p.y=mix(p.y,-p.y,branch)+.26f*skew;
+    p=variation(p,C,clockPhase+.6f);
+    pigment=mix(value,1.f-value,.68f*branch);
+  }else{
+    // A has already entered the recurrence. Project the result of B
+    // through C, retaining a portion of its original depth.
+    p=variation(p,B,-clockPhase);
+    p.y+=.22f*pos.z;
+    p=variation(p,C,clockPhase*.75f);
+  }
+  float amount=graph.x;
+  float lift=.24f*sin(1.89f*p.x-.75f*p.y+clockPhase)+.14f*skew;
+  return float4(mix(inputXY,p,amount),pos.z+lift*amount,mix(value,pigment,amount));
+}
 inline float4 orbit(Lane lane, uint address, thread float2& tangent){
   int family=int(lane.model.x), symmetry=int(lane.model.y);
   float seed=lane.view.z;
@@ -274,6 +400,7 @@ inline float4 orbit(Lane lane, uint address, thread float2& tangent){
   float phase=nextRandom(state)*6.283185f;
   Rotation r1=rot(.59f+.12f*a+.21f*w), r2=rot(-1.12f+.21f*b);
   float3 segment=float3(0.f);
+  float strength=lane.graph.y==5.f?lane.graph.x:0.f;
   if(family>=22){
     // A jittered 1024 x 64 net spreads each page of 65536 samples
     // across arc position and ribbon ID. Stratify the return selection
@@ -285,7 +412,7 @@ inline float4 orbit(Lane lane, uint address, thread float2& tangent){
     float v=(float(cell>>10u)+p.y+.5f)/64.f;
     uint band=((n>>16u)*5u+((cell*747796405u)>>27u))&7u;
     phase=(float(band)*6.283185f+phase)*.125f;
-    float4 curve=filament(family,u,v,2.f*col-1.f,phase,t,seed,w,lane.view.w);
+    float4 curve=filament(family,u,v,2.f*col-1.f,phase,t,seed,w,lane.view.w,lane.opA,strength);
     p=curve.xy;z=curve.z;col=curve.w;
     segment=float3(-p.y,p.x,.01f);
   }else{
@@ -519,6 +646,11 @@ inline float4 orbit(Lane lane, uint address, thread float2& tangent){
           col=col*.51f+.16f;
         }
       }
+      // Replace two internal iterates. Subsequent contractions and
+      // branch choices propagate this change down the attractor.
+      if(strength>0.f && (i==10 || i==13)){
+        p=mix(p,variation(p,lane.opA,.18f*t+float(i)),strength);
+      }
       // A stable, signed area history. Two paths can cross in x/y and
       // still be separated by the direction of their last few turns.
       if(family<14) z=.7f*z+.30f*clamp(old.x*p.y-old.y*p.x,-1.f,1.f);
@@ -595,6 +727,11 @@ inline float4 orbit(Lane lane, uint address, thread float2& tangent){
     // A fiber has a natural tangent independent of the address history.
     segment=fiber(p,phase+.005f,t*.26f+seed)-pos;
     value=.7f*col+.3f*abs(sin(phase+.3f*t));
+  }
+  if(lane.graph.x>0.f){
+    float4 grown=compose(pos,value,lane.opA,lane.opB,lane.opC,lane.graph,phase/6.283186f,t);
+    pos=grown.xyz;
+    value=grown.w;
   }
   float depth=lane.space.x;
   if(depth>0.f){

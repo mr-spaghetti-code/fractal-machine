@@ -22,7 +22,7 @@ Fractal Machine starts that way, in silence. Leave it running and the controls f
 1. Click the waveform to hear *Helix*, a 16-bar score at 120 BPM. Draw through the image. Horizontal movement picks pitches, height changes the strike and pressure changes the bend on supported pens.
 2. Press **L**. The next stroke starts an eight-beat recording. When it repeats, drag over it to take control. Press **L** again to clear the loop.
 3. Use the glyphs or the arrow keys to move between scenes. The center glyph opens the palette. The vertical scales change flow and depth. Shift-drag to turn the cloud, Alt-drag to pan and scroll to zoom. On touchscreens, pinch and twist with two fingers.
-4. Tap **Evolve** or press **E** to stop or restart continuous evolution. Open the chevron beside Evolve to set generation length, variation and beat accents. Press **D** for the original ordered Drift.
+4. Tap **Evolve** or press **E** to stop or restart continuous evolution. Open the chevron beside Evolve to see the incoming formula and control its motion. Press **D** for the original ordered Drift.
 5. Press **M**. Select a deck to edit it. Load scenes by clicking a thumbnail or dragging one to a deck. Selecting a deck leaves the live feed alone. Use the crossfader, **C** for a cut, or **Enter** for a timed fade. **T** taps tempo.
 6. Press **O** to move Studio into a controller tab. The original becomes a clean output. Keep it open. Move either tab to another display and double-click the output for full screen. Close the controller or press **O** to reunite them. To keep Studio in front and send a separate feed, use **Output → Open projector window**. **K** blacks out the master. **P** exports a PNG. **H** hides the performance interface. **F** opens the clean canvas full screen.
 
@@ -35,6 +35,12 @@ Fractal Machine starts that way, in silence. Leave it running and the controls f
 [Open Filaments](https://www.fractalmachine.xyz/?filaments) to start with Filigree. Follow one colored strand through the fold, then watch for the smaller echoes that split off. The chevron beside Evolve opens **Collection**. Choose **Filaments** for the 12 new scenes, **Classic** for the original 30, or **All forms** for both. The choice takes effect on the next generation.
 
 ![Filigree, Orrery, Occultation and Arc Fault rendered in Fractal Machine](docs/filaments.webp)
+
+The formula above the Evolve controls names the operations in the incoming flame. A new generation inherits a map from the current one and tries seven possible combinations. Your device samples them at two moments and favors a distinct silhouette that keeps detail in view. Save a scene to preserve its exact formula in the set.
+
+- **Variation** sets the overall amount of change. **Map mutation** scales how strongly the new formula reshapes the next generation. Set Map mutation to zero to keep the selected parents’ equations.
+- **Auto zoom** lets the camera pull back in silence. Sustained bass and rising energy bring it closer. Both decks share the motion during a transition. Set Auto zoom to zero to keep manual framing.
+- **Beat accents** controls the separate flashes and reflections on musical hits.
 
 In Studio the infinity symbol opens the same controls. Try 8 beats for quick mutations, 16 for live mixing and 64 for a slow installation. Generation lengths vary around that setting in four-beat increments. Evolve runs in Morph mode while active and takes over automatic scene selection. Cue a scene, take the crossfader or turn **Auto scenes** back on to return to the score. Local images and videos stay loaded until you eject them.
 

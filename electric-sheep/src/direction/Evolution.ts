@@ -1,11 +1,15 @@
 import { adjust, clamp, firstFiber, palettes, type Side, type Scene } from '../scenes.ts'
+import { Discovery } from './Discovery.ts'
+import type { Signal } from '../music/types.ts'
 import type { Automation } from '../show.ts'
 
 export function evolutionPool(library: Scene[], favorites: string[], collection: Automation['collection']) {
   const pool =
     collection === 'all'
       ? library
-      : library.filter((scene) => collection === 'filaments' ? scene.family >= firstFiber : scene.family < firstFiber)
+      : library.filter((scene) =>
+          collection === 'filaments' ? scene.family >= firstFiber : scene.family < firstFiber,
+        )
   const liked = pool.filter((scene) => favorites.includes(scene.id))
   return liked.length >= 2 ? liked : pool
 }
@@ -40,6 +44,12 @@ export class Evolution {
   private seed: number
   private serial = 0
   private recently: number[] = []
+  private discovery = new Discovery()
+  private cameraTime = 0
+  private camera = 0
+  private framing = 0
+  private pressure = 0
+  private level = 0
   private strength = 0
   private time = 0
   private lanes: [Scene?, Scene?] = []
@@ -53,7 +63,7 @@ export class Evolution {
   }
   // Build a new branch entirely on the silent deck. Only inherit parameters
   // that won't accumulate into runaway zoom, spin or clipping.
-  breed(live: Scene, pool: readonly Scene[], amount: number) {
+  breed(live: Scene, pool: readonly Scene[], amount: number, mutation = 1) {
     const roll = () => this.roll()
     // Alternate between ways of filling the frame, not just scene IDs.
     // Operate strictly inside the caller's pool (including favorites).
@@ -87,7 +97,7 @@ export class Evolution {
         : target.symmetry
     const palette =
       roll() < amount * (fiber ? 0.38 : 0.62) ? Math.floor(roll() * palettes.length) : target.palette
-    return {
+    const child: Scene = {
       ...target,
       // These choices stay fixed while the flame is visible. Slow, continuous
       // noise below can then move its folds without changing branch count.
@@ -103,20 +113,48 @@ export class Evolution {
       speed: adjust('speed', target.speed * (1 + 0.33 * delta())),
       spin: adjust('spin', target.spin * (1 - 0.92 * amount)),
       angle: adjust('angle', target.angle + 18 * delta()),
-      zoom: adjust('zoom', target.zoom * Math.exp(delta() * 0.23 + amount * 0.075)),
+      zoom: adjust('zoom', target.zoom * Math.exp(delta() * 0.115 - amount * 0.015)),
       glow: adjust('glow', target.glow + 7 * delta()),
       hue: adjust('hue', target.hue + 52 * delta()),
       symmetry: order,
       palette,
     }
+    const discovery = this.discovery.choose(live, child, Math.floor(roll() * 4294967296), amount * mutation)
+    if (discovery) {
+      child.formula = discovery.formula
+      child.zoom = adjust('zoom', child.zoom * discovery.framing)
+    }
+    return child
   }
   duration(period: number) {
     return Math.max(4, Math.round((period * (0.68 + 0.64 * this.roll())) / 4) * 4)
   }
-  advance(dt: number, tempo: number, amount: number, period: number) {
+  advance(
+    dt: number,
+    tempo: number,
+    amount: number,
+    period: number,
+    camera = amount,
+    audio?: Signal,
+    gain = 1,
+  ) {
+    // Both decks share one slow lens. Integrate wall time, not beat phase, so
+    // tempo edits, section jumps and new maps never reset the framing.
+    this.cameraTime += dt
+    const t = this.cameraTime
+    const power = audio ? gain * clamp(0.64 * audio.energy + 0.23 * audio.bass + 0.32 * audio.build) : 0
+    this.level += (power - this.level) * -Math.expm1(-dt / (power > this.level ? 0.86 : 1.85))
+    const pull = 0.142 * (Math.cos(0.177 * t) - 1) + 0.086 * (Math.cos(0.093 * t) - 1)
+    this.pressure += (this.level - this.pressure) * -Math.expm1(-dt / 1.36)
+    this.framing += (camera - this.framing) * -Math.expm1(-dt * 1.8)
+    if (!camera && this.framing < 0.0001) this.framing = 0
+    this.camera = this.framing * (pull + 0.158 * this.pressure)
     this.strength += (amount - this.strength) * -Math.expm1(-dt * (amount > this.strength ? 1.2 : 1.8))
     if (amount === 0 && this.strength < 0.0001) this.strength = 0
-    if (!this.strength) return
+    if (!this.strength) {
+      this.waves.fill(0)
+      return
+    }
     // Integrate time so a tempo edit changes velocity without teleporting.
     this.time += ((dt * clamp(tempo, 45, 190)) / 60) * Math.sqrt(16 / period)
     for (let j = 0; j < this.waves.length; j++) {
@@ -126,7 +164,7 @@ export class Evolution {
     }
   }
   pose(source: Scene, i: Side): Scene {
-    if (!this.strength) return source
+    if (!this.strength && !this.camera) return source
     if (this.base[i] !== source) {
       this.lanes[i] = { ...source }
       this.base[i] = source
@@ -140,7 +178,7 @@ export class Evolution {
     result.y = clamp(source.y + w[j + 6] * 0.09, -5, 5)
     result.seed = source.seed + w[j] * (fiber ? 0.64 : 1.42)
     result.warp = clamp(source.warp + w[j + 1] * 0.57, -1.5, 2)
-    result.zoom = clamp(source.zoom * Math.exp(0.22 * w[j + 2]), 0.25, 3)
+    result.zoom = clamp(source.zoom * Math.exp(this.camera + 0.055 * this.framing * w[j + 2]), 0.25, 3)
     result.yaw = clamp(source.yaw + 32 * w[j + 3], -180, 180)
     result.pitch = clamp(source.pitch + 26 * w[j + 4], -90, 90)
     result.lift = clamp(source.lift + this.strength * (source.lift < 40 ? 18 : 0) + w[j + 5] * 25, 0, 100)

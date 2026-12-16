@@ -4,8 +4,16 @@
 #include <cstring>
 #include "Bridge.h"
 #include "Color.h"
+#include "Discovery.h"
 
-static_assert(sizeof(Frame)==256, "Frame must match Swift");
+void fmChoose(unsigned int seed, float amount, float *workspace) {
+    discovery::Trial trial;
+    std::memcpy(&trial, workspace, sizeof(trial));
+    discovery::search(seed, amount, trial);
+    std::memcpy(workspace, &trial, sizeof(trial));
+}
+
+static_assert(sizeof(Frame)==384, "Frame must match Swift");
 namespace {
 struct Level {
     int w, h;

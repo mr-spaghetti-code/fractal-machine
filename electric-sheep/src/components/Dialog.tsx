@@ -1,3 +1,4 @@
+import { operations, routes } from '../direction/Discovery'
 import { guideURL } from '../assets'
 import { Arrangement } from './Arrangement'
 import { scores } from '../sound/Generator'
@@ -63,6 +64,31 @@ const keys = [
   ['P', 'Save a still'],
   ['?', 'Show gestures and shortcuts'],
 ]
+const evolutionControls = {
+  variation: 'Variation',
+  mutation: 'Map mutation',
+  camera: 'Auto zoom',
+  accents: 'Beat accents',
+} as const
+
+function Formula({ studio: s }: { studio: Studio }) {
+  const f = s.destination.formula
+  if (!f) return null
+  const [a,b,c] = [0,4,8].map(i => operations[f[i]-1])
+  const paths = [
+    `${a} → ${b} → ${c}`,
+    `${a} → ${b} ∥ ${c}`,
+    `${a} → (${b} | ${c})ⁿ`,
+    `${a} → ${b} ↺ → ${c}`,
+    `${a} → ${b} ⇄ ${c}`,
+    `[${a}] → ${b} → ${c}`,
+  ]
+  return <div className="formula-line">
+    <span>{s.destination.name} · {routes[f[13]]}</span>
+    <strong>{paths[f[13]]}</strong>
+  </div>
+}
+
 export function Dialog({ studio: s }: { studio: Studio }) {
   const ref = useRef<HTMLDialogElement>(null)
   const page = s.panel
@@ -358,10 +384,7 @@ export function Dialog({ studio: s }: { studio: Studio }) {
         )}
         {page === 'evolution' && (
           <>
-            <p>
-              Each generation grows from the selected collection. Mark two or more favorites within it to
-              evolve only those scenes.
-            </p>
+            <Formula studio={s} />
             <button
               className={'option' + (s.evolving ? ' running' : '')}
               aria-pressed={s.evolving}
@@ -401,12 +424,12 @@ export function Dialog({ studio: s }: { studio: Studio }) {
                 ))}
               </select>
             </label>
-            {(['variation', 'accents'] as const).map((k) => (
+            {(Object.keys(evolutionControls) as (keyof typeof evolutionControls)[]).map((k) => (
               <label className="setting evo-row" key={k}>
-                {k === 'variation' ? 'Variation' : 'Beat accents'}
+                {evolutionControls[k]}
                 <input
                   type="range"
-                  aria-label={k === 'variation' ? 'Variation' : 'Beat accents'}
+                  aria-label={evolutionControls[k]}
                   min={0}
                   max={100}
                   value={Math.round(100 * s.show.config[k])}
@@ -416,8 +439,8 @@ export function Dialog({ studio: s }: { studio: Studio }) {
               </label>
             ))}
             <p>
-              Variation also shapes automatic scenes. Beat accents add flashes of light and reflections to
-              musical hits. Set them to zero for a calmer show.
+              Map mutation combines new transforms on the next generation. Auto zoom follows a slow drift
+              and sustained sound. Favorite two or more scenes in a collection to choose the parents.
             </p>
             <button
               className="option"

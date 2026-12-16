@@ -64,6 +64,7 @@ export class Renderer {
   private motion = new Float32Array(8)
   private space = new Float32Array(8)
   private view = new Float32Array(8)
+  private genes = Array.from({ length: 4 }, () => new Float32Array(8))
   private model = new Int32Array(4)
   private ramp = new Float32Array(15)
   private preview
@@ -163,7 +164,7 @@ export class Renderer {
       const j = i * 4
       this.motion[j] = f.time[i]
       this.motion[j + 1] = s.warp + f.mod.warp + 0.12 * kick + 0.09 * high + 0.12 * beat
-      this.motion[j + 2] = 0.88 * s.zoom * (1 + 0.14 * kick + 0.13 * beat)
+      this.motion[j + 2] = 0.88 * s.zoom * (1 + 0.13 * beat)
       this.motion[j + 3] = (s.angle + f.angle[i]) * rad
       this.space[j] = clamp(s.lift * 0.01 + f.mod.depth)
       this.space[j + 1] = s.yaw * rad
@@ -173,6 +174,9 @@ export class Renderer {
       this.view[j + 1] = s.y
       this.view[j + 2] = s.seed
       this.view[j + 3] = s.lineage
+      for (let op = 0; op < 4; op++) {
+        for (let k = 0; k < 4; k++) this.genes[op][j + k] = s.formula?.[4 * op + k] ?? 0
+      }
       this.model[i * 2] = s.family
       this.model[i * 2 + 1] = s.symmetry
       this.exposures[i] =
@@ -183,6 +187,10 @@ export class Renderer {
     gl.uniform4fv(u.space, this.space)
     gl.uniform4fv(u.view, this.view)
     gl.uniform2iv(u.model, this.model)
+    gl.uniform4fv(u.opA, this.genes[0])
+    gl.uniform4fv(u.opB, this.genes[1])
+    gl.uniform4fv(u.opC, this.genes[2])
+    gl.uniform4fv(u.graph, this.genes[3])
     gl.uniform4fv(u.lens, f.lens)
     gl.uniform1f(u.morph, f.mix)
     gl.uniform1ui(u.tick, this.tick)

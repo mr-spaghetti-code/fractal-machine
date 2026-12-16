@@ -3,7 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p build/artifacts
 xcodebuild -version
-xcrun swiftc FractalMachineTV/{Library,Evolution,RoomAnalysis}.swift Tests/main.swift -o build/checks
+xcrun clang++ -std=c++17 -O2 -c FractalMachineTV/Reference.cpp -o build/reference.o
+xcrun swiftc -import-objc-header FractalMachineTV/Bridge.h FractalMachineTV/{Library,Evolution,RoomAnalysis}.swift Tests/main.swift build/reference.o -lc++ -o build/checks
 ./build/checks
 
 build_app() {

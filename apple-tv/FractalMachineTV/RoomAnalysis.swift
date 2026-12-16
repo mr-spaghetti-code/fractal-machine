@@ -8,9 +8,6 @@ struct RoomSound {
 
     func illuminate(_ original: Frame) -> Frame {
         var f = original
-        let pulse = 1 + 0.055 * bass + 0.082 * beat
-        f.a.motion.z *= pulse
-        f.b.motion.z *= pulse
         f.a.motion.y += 0.12 * bass
         f.b.motion.y += 0.12 * bass
         f.film.x *= 1 + 0.28 * beat

@@ -94,6 +94,7 @@ export type Scene = Record<Param, number> & {
   family: number
   palette: number
   lineage: number
+  formula: number[] | null
   seed: number
   phase: number
   x: number
@@ -109,6 +110,7 @@ function make(name: string, family: number, palette: number, attrs: Partial<Scen
     family,
     palette,
     lineage: 0,
+    formula: null,
     seed: 0,
     phase: 0,
     x: 0,

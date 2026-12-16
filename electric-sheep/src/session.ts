@@ -1,3 +1,4 @@
+import { operations, routes } from './direction/Discovery.ts'
 import { defaultShow, readShow, type Automation } from './show.ts'
 import {
   adjust,
@@ -57,6 +58,21 @@ function title(s: string) {
   valid(typeof s === 'string' && s.trim().length && s.length <= 48)
   return s.trim()
 }
+function parseFormula(value: unknown) {
+  if (value === null || value === undefined) return null
+  valid(Array.isArray(value) && value.length === 16)
+  for (let i = 0; i < 12; i += 4) {
+    valid(Number.isInteger(number(value[i], 1, operations.length)))
+    number(value[i + 1], -3.15, 3.15)
+    number(value[i + 2], 0, 1)
+    number(value[i + 3], -1, 1)
+  }
+  number(value[12], 0, 1)
+  valid(Number.isInteger(number(value[13], 0, routes.length - 1)))
+  number(value[14], -1, 1)
+  number(value[15], -3.15, 3.15)
+  return value as number[]
+}
 function parseScene(s: Scene) {
   valid(s && typeof s.id === 'string' && /^[a-z0-9-]{1,64}$/.test(s.id))
   valid(Number.isInteger(s.palette) && palettes[s.palette] && Number.isInteger(s.family) && forms[s.family])
@@ -68,6 +84,7 @@ function parseScene(s: Scene) {
     palette: s.palette,
     phase: number(s.phase, -1e9, 1e9),
     seed: number(s.seed),
+    formula: parseFormula(s.formula),
     lineage: s.lineage === undefined ? 0 : number(s.lineage, 0, 1),
     x: number(s.x, -5, 5),
     y: number(s.y, -5, 5),
