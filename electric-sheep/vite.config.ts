@@ -1,9 +1,24 @@
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'production-analytics',
+      apply: 'build',
+      transformIndexHtml() {
+        return [{
+          tag: 'script',
+          attrs: { id: 'fm-google-tag' },
+          children: readFileSync(resolve('src/google-tag.js'), 'utf8'),
+          injectTo: 'head',
+        }]
+      },
+    },
+  ],
   appType: 'mpa',
   build: {
     target: 'es2022',

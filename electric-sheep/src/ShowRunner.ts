@@ -1,3 +1,4 @@
+import { settled, track } from './analytics'
 import { markersOf, moveCues, rescore, type Marker } from './music/edit'
 import { sampleSong } from './music/playback'
 import { Director, type Cue, type Direction } from './direction'
@@ -47,6 +48,13 @@ export class ShowRunner {
     this.director.plan(s.audio.map, this.pool, this.assignments, this.config.treatment)
   }
   configure(change: Partial<Automation>) {
+    if (change.collection && change.collection !== this.config.collection)
+      track('evolve_collection', { collection: change.collection })
+    for (const control of ['variation', 'mutation', 'camera', 'period'] as const) {
+      const value = change[control]
+      if (value !== undefined && value !== this.config[control])
+        settled(control, () => track('evolve_settings', { control, setting_value: value }))
+    }
     const replan = change.treatment !== undefined || change.cues !== undefined
     if (change.auto) {
       this.studio.stopEvolution()
@@ -65,11 +73,13 @@ export class ShowRunner {
       s.notify()
       return
     }
+    if (!this.config.master[key] && value > 0) track('vj_effect', { effect: key })
     this.bypass = false
     this.configure({ master: { ...this.config.master, [key]: clamp(value) } })
   }
   hold(key: MasterEffect, on: boolean) {
     if (on) {
+      if (!this.held.has(key)) track('vj_effect', { effect: key })
       this.held.add(key)
       this.tails[key] = 1
     } else this.held.delete(key)
@@ -86,11 +96,13 @@ export class ShowRunner {
     const cues = { ...this.assignments }
     if (id) cues[i] = id
     else delete cues[i]
+    track('vj_score', { action: id ? 'assign' : 'unassign' })
     this.configure({ cues: { ...this.config.cues, [this.source]: cues } })
   }
   changeMap(value?: Marker[]) {
     const music = this.studio.audio.music
     if (!music.map || !music.original) return
+    track('vj_score', { action: value ? 'edit' : 'reset' })
     const marks = { ...this.config.marks }
     if (value) marks[this.source] = markersOf(value)
     else delete marks[this.source]
@@ -131,6 +143,7 @@ export class ShowRunner {
   }
   loop() {
     this.looping = !this.looping
+    track('vj_score', { action: this.looping ? 'loop' : 'unloop' })
     this.selection = this.looping ? this.current : -1
     const section = this.studio.audio.map?.sections[this.selection]
     if (section && this.selection !== this.studio.audio.music.signal.section) this.seek(section.start)

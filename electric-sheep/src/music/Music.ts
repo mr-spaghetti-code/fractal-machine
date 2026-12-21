@@ -1,3 +1,4 @@
+import { track } from '../analytics'
 import AnalysisWorker from './worker.ts?worker&inline'
 import { Live } from './Live'
 import { sampleSong } from './playback'
@@ -56,6 +57,7 @@ export class Music {
         this.worker = undefined
         this.original = this.map = map
         this.status = map ? 'ready' : 'live'
+        track('audio_analysis', { analysis_mode: map ? 'mapped' : 'live' })
         notify()
       }
       worker.onmessage = (event: MessageEvent<SongMap>) => finish(event.data)
@@ -70,6 +72,7 @@ export class Music {
       this.worker?.terminate()
       this.worker = undefined
       this.status = 'live'
+      track('audio_analysis', { analysis_mode: 'live' })
       notify()
     }
   }

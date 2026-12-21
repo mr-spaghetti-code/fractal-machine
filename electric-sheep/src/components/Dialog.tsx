@@ -500,6 +500,11 @@ export function Dialog({ studio: s }: { studio: Studio }) {
               Drift cycles through your favorites when at least two are marked. Otherwise it plays the
               entire library.
             </p>
+            {window.fmTrack && (
+              <p>
+                Google Analytics measures feature use. Your media, filenames and recordings stay on this device.
+              </p>
+            )}
           </>
         )}
         {page === 'midi' && (

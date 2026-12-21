@@ -1,3 +1,4 @@
+import { settled, track, trackFullscreen } from './analytics'
 import { Evolution, evolutionPool } from './direction/Evolution'
 import { Gesture } from './Gesture'
 import { openMedia } from './engine/LocalMedia'
@@ -31,6 +32,7 @@ type Panel =
   | 'shortcuts'
   | 'output'
   | null
+const audioTypes = { mic: 'microphone', tab: 'tab', score: 'helix' } as const
 const stamp = () => new Date().toISOString().slice(0, 19).replaceAll(':', '-')
 const other = (n: number): Side => (n === 0 ? 1 : 0)
 
@@ -60,6 +62,7 @@ export class Studio {
   fps = 0
   autopilot = false
   evolving = true
+  private evolutionTrigger: 'default' | 'manual' = 'default'
   generation = 0
   // A screensaver session can run for days. Keep the user's last mix on disk
   // until they take control, even when they change settings or save a flame.
@@ -103,6 +106,7 @@ export class Studio {
       if (!this.playing && source.element instanceof HTMLVideoElement) source.element.pause()
       this.frame.media[side]?.release()
       this.frame.media[side] = source
+      track('vj_media', { media_type: source.element instanceof HTMLVideoElement ? 'video' : 'image' })
       this.edit(
         { zoom: 1, angle: 0, warp: 0, spin: 0, fold: 1, shift: 0, hue: 0, x: 0, y: 0, exposure: 100 },
         side,
@@ -122,6 +126,7 @@ export class Studio {
       return
     }
     this.immersive = !this.immersive
+    track(this.immersive ? 'studio_close' : 'studio_open')
     this.hidden = false
     this.frame.immersive = this.immersive
     this.dirty = true
@@ -255,6 +260,7 @@ export class Studio {
       .forEach((el) => doc.head.append(el.cloneNode(true)))
     doc.body.style.background = '#101012'
     this.controller = win
+    track('controller_open')
     this.wasArt = this.immersive
     this.frame.immersive = this.immersive = false
     this.frame.reset = !this.playing
@@ -275,6 +281,7 @@ export class Studio {
     const win = this.controller
     if (!win) return
     this.controller = undefined
+    track('controller_close')
     this.learn = false
     this.panel = null
     this.frame.immersive = this.immersive = this.wasArt
@@ -438,6 +445,8 @@ export class Studio {
         this.audio.name ? this.audio.music.signal : undefined, settings.depth)
       if (this.evolving && !this.fading && !f.media.some(Boolean)) {
         this.generation++
+        if (this.generation === 1)
+          track('evolve_start', { trigger: this.evolutionTrigger, collection: settings.collection })
         if (f.mix === 0 || f.mix === 1) {
           const pool = evolutionPool(this.library, this.set.favorites, settings.collection)
           const branch = this.growth.breed(this.live, pool, settings.variation, settings.mutation)
@@ -489,7 +498,10 @@ export class Studio {
     }
     const prior = this.gesture.state
     if (this.gesture.advance(f.beat, dt, f.lens, this.playNote)) this.dirty = true
-    if (prior !== this.gesture.state) this.notify()
+    if (prior !== this.gesture.state) {
+      if (this.gesture.state === 'loop') track('vj_gesture', { loop_state: 'loop' })
+      this.notify()
+    }
     if (this.playing || this.dirty || this.recording) {
       f.dt = dt
       f.master = this.off ? 0 : 1
@@ -551,11 +563,14 @@ export class Studio {
   autoFade(cycling = false, beats = this.set.beats) {
     if (!cycling) this.show.manual()
     if (this.fading) {
-      this.cross(this.frame.mix)
+      this.cross(this.frame.mix, false)
       return
     }
     if (!this.playing) this.play()
-    if (!cycling) this.autopilot = false
+    if (!cycling) {
+      this.autopilot = false
+      track('vj_mix', { transition_type: 'fade' })
+    }
     this.fading = true
     this.fade = {
       beats,
@@ -567,11 +582,12 @@ export class Studio {
   }
   evolve() {
     if (this.evolving) {
-      this.stopEvolution()
+      this.stopEvolution('manual')
       return
     }
     this.autopilot = false
     this.evolving = true
+    this.evolutionTrigger = 'manual'
     this.generation = 0
     this.queued = undefined
     this.show.unschedule()
@@ -579,8 +595,9 @@ export class Studio {
     if (this.frame.media.some(Boolean)) this.notice('Remove local visuals for full flame evolution')
     this.notify()
   }
-  stopEvolution() {
+  stopEvolution(trigger: 'manual' | 'takeover' = 'takeover') {
     if (!this.evolving) return
+    track('evolve_stop', { trigger })
     this.evolving = false
     this.openingMix = undefined
     // Honor an incoming manual cue promptly without jumping the fader.
@@ -594,11 +611,14 @@ export class Studio {
   cycle() {
     this.show.manual()
     this.autopilot = !this.autopilot
+    track('vj_drift', { enabled: this.autopilot })
     if (!this.playing && this.autopilot) this.play()
     this.next = this.frame.beat + this.set.cycle
     this.notify()
   }
-  cross(mix: number) {
+  cross(mix: number, manual = true) {
+    if (manual && mix !== this.frame.mix)
+      settled('crossfader', () => track('vj_mix', { transition_type: 'crossfader' }))
     this.show.manual()
     this.fading = this.autopilot = false
     this.queued = undefined
@@ -608,11 +628,13 @@ export class Studio {
   }
   cut() {
     const side = this.frame.mix >= 0.5 ? 0 : 1
-    this.cross(side)
+    this.cross(side, false)
+    track('vj_mix', { transition_type: 'cut' })
     this.update({ side })
   }
   blackout() {
     this.off = !this.off
+    track('vj_blackout', { enabled: this.off })
     this.dirty = true
     this.notify()
   }
@@ -650,6 +672,7 @@ export class Studio {
   }
   random() {
     this.load(shuffleScene(this.current))
+    track('randomize')
   }
   favorite(id: string) {
     const fav = this.set.favorites
@@ -675,6 +698,7 @@ export class Studio {
       angle: Math.round(((((this.current.angle + this.frame.angle[s]) % 360) + 540) % 360) - 180),
       thumb: this.cues[s].toDataURL('image/webp', 0.92),
     }
+    track('scene_save')
     if (this.animated) {
       this.update({ saved: [scene, ...this.set.saved] })
       this.open(null)
@@ -697,6 +721,7 @@ export class Studio {
   export() {
     const data = JSON.stringify({ ...this.set, mix: this.frame.mix }, null, 2)
     download(new Blob([data], { type: 'application/json' }), this.set.name + '.fractal.json')
+    track('set_export')
   }
   async import(file: File) {
     try {
@@ -711,11 +736,13 @@ export class Studio {
       this.queued = undefined
       this.gesture = new Gesture()
       this.openingMix = undefined
+      if (this.evolving) track('evolve_stop', { trigger: 'import' })
       this.fading = this.autopilot = this.evolving = this.off = false
       this.growth = new Evolution()
       this.update(next)
       this.show.changed()
       this.open(null)
+      track('set_import')
       this.notice('Opened “' + next.name + '”')
     } catch {
       this.notice('Could not load this file. Choose a Fractal Machine set.')
@@ -728,6 +755,7 @@ export class Studio {
   private playNote = (x: number, y: number) => this.audio.strike(x, y)
   echo() {
     this.gesture.toggle()
+    track('vj_gesture', { loop_state: this.gesture.state === 'armed' ? 'armed' : 'off' })
     if (this.gesture.state === 'armed' && !this.playing) this.play()
     this.notify()
   }
@@ -742,13 +770,16 @@ export class Studio {
     this.frame.master = this.off ? 0 : 1
     this.renderer.render(this.frame, performance.now())
     this.canvas.toBlob((blob) => {
-      if (blob) download(blob, 'Fractal-' + stamp() + '.png')
+      if (!blob) return
+      download(blob, 'Fractal-' + stamp() + '.png')
+      track('export_image')
     })
   }
   cleanView() {
     if (this.controller) return
     if (!this.immersive) this.changeMode()
     this.hidden = !this.hidden
+    track('clean_view', { enabled: this.hidden })
     this.notify()
     if (this.hidden) this.notice('Double-tap the flame to show controls')
   }
@@ -764,6 +795,7 @@ export class Studio {
     }
     this.canvas
       .requestFullscreen()
+      .then(() => trackFullscreen(document, 'stage'))
       .catch(() =>
         this.controller ? this.notice('Double-click the output to expand it') : this.cleanView(),
       )
@@ -793,10 +825,11 @@ export class Studio {
     video.srcObject = this.stream
     video.ondblclick = () => {
       if (doc.fullscreenElement) void doc.exitFullscreen()
-      else void video.requestFullscreen()
+      else void video.requestFullscreen().then(() => trackFullscreen(doc, 'projector'))
     }
     doc.body.append(video)
     this.project = win
+    track('projector_open')
     doc.addEventListener('visibilitychange', this.resumeFrames)
     win.addEventListener(
       'pagehide',
@@ -820,6 +853,7 @@ export class Studio {
     if (win === this.driver && !win.closed) this.resumeFrames()
     win?.close()
     this.stream?.getTracks().forEach((t) => t.stop())
+    if (this.projection) track('projector_close')
     this.projection = false
     this.notify()
   }
@@ -829,12 +863,13 @@ export class Studio {
       return
     }
     if (!window.MediaRecorder || !this.canvas?.captureStream) {
+      track('recording_error', { stage: 'unsupported' })
       this.notice('Video recording is unavailable in this browser.')
       return
     }
     const stream = this.canvas.captureStream(60)
-    const track = this.audio.recorder?.stream.getAudioTracks()[0]
-    if (this.recordSound && track) stream.addTrack(track.clone())
+    const soundTrack = this.audio.recorder?.stream.getAudioTracks()[0]
+    if (this.recordSound && soundTrack) stream.addTrack(soundTrack.clone())
     const release = () => {
       stream.getTracks().forEach((t) => t.stop())
       this.recording = false
@@ -848,11 +883,14 @@ export class Studio {
         mimeType,
         videoBitsPerSecond: this.set.height > 1080 ? 35000000 : 14000000,
       }))
+      const settings = { height_px: this.set.height, with_audio: stream.getAudioTracks().length > 0 }
       const parts: Blob[] = []
       recorder.ondataavailable = (e) => {
         if (e.data.size) parts.push(e.data)
       }
       recorder.onstop = () => {
+        const duration = Math.round((performance.now() - this.recordStart) / 1000)
+        track('recording_stop', { ...settings, duration_seconds: duration, has_output: parts.length > 0 })
         release()
         if (parts.length)
           download(
@@ -861,13 +899,18 @@ export class Studio {
           )
         else this.notice('No frames recorded. Try a longer take.')
       }
-      recorder.onerror = () => this.notice('Recording interrupted. Try a lower resolution.')
+      recorder.onerror = () => {
+        track('recording_error', { stage: 'capture' })
+        this.notice('Recording interrupted. Try a lower resolution.')
+      }
       recorder.start(1000)
       this.recordStart = performance.now()
+      track('recording_start', settings)
       this.recording = this.dirty = true
       this.notify()
     } catch {
       release()
+      track('recording_error', { stage: 'start' })
       this.notice('Could not start video recording. Try a lower resolution.')
     }
   }
@@ -887,6 +930,12 @@ export class Studio {
       this.dock = 'score'
       this.phoneDecks = false
       if (this.audio.name) {
+        if (typeof source === 'number')
+          track('audio_source', { source_type: 'procedural', synth_index: source })
+        else
+          track('audio_source', {
+            source_type: typeof source === 'object' ? 'local_file' : audioTypes[source],
+          })
         if (source === 'score') {
           this.frame.beat = Math.ceil(this.frame.beat)
           this.update({ bpm: 120 })
@@ -914,6 +963,7 @@ export class Studio {
       return
     }
     this.show.cancelTransition()
+    if (this.audio.name) track('audio_stop', { reason: ended ? 'ended' : 'manual' })
     this.audio.stop()
     this.show.changed()
     this.frame.bass = this.frame.treble = 0
@@ -938,6 +988,7 @@ export class Studio {
             if (this.learn && this.target) {
               const entries = Object.entries(this.set.mappings).filter(([, val]) => val !== this.target)
               this.update({ mappings: { ...Object.fromEntries(entries), [id]: this.target } })
+              track('vj_midi_map')
               this.notice('Mapped CC ' + cc + ' to ' + this.target.split('.').at(-1))
               this.target = ''
               this.notify()
@@ -955,6 +1006,7 @@ export class Studio {
         })
         this.notify()
       }
+      track('vj_midi_connect')
       access.onstatechange = refresh
       refresh()
     } catch {

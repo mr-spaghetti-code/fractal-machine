@@ -86,6 +86,21 @@ Unattended evolution leaves your last manual deck mix intact on disk. The browse
 
 The old online gallery, database routes, GIF export and camera tracking have been retired. This build uses no accounts, backend or environment variables. Existing hosted data is untouched. Historical public scene URLs do not restore gallery records in this version.
 
+## Web analytics
+
+The production website uses Google Analytics property `494626249`, web stream `11403057516` and measurement ID `G-2KFWCXS1RE`. The Google tag on the app, demo and guide pages supplies the page view. Each custom event targets the same stream. The site skips the tag when the browser signals Global Privacy Control or Do Not Track. Development, previews, the offline HTML and Apple TV run without the tag.
+
+| Feature | Events | What is measured |
+| --- | --- | --- |
+| Evolve | `evolve_start`, `evolve_stop`, `evolve_collection`, `evolve_settings` | Automatic or manual start, collection and changes to generation length, variation, map mutation and camera |
+| Audio | `audio_source`, `audio_analysis`, `audio_stop` | Successful connections by `source_type` (helix, local_file, procedural, microphone, tab), synth index and mapped or live analysis |
+| Capture | `recording_start`, `recording_stop`, `recording_error`, `export_image` | Output height, audio inclusion, duration in seconds and whether the recorder produced data |
+| Display | `fullscreen_enter`, `fullscreen_exit`, `clean_view`, `studio_open`, `studio_close`, `controller_open`, `controller_close`, `projector_open`, `projector_close` | Fullscreen surface, clean view and window changes |
+| VJ tools | `vj_mix`, `vj_effect`, `vj_media`, `vj_score`, `vj_gesture`, `vj_blackout`, `vj_drift`, `vj_midi_connect`, `vj_midi_map` | Manual transitions and effects, local media type, score edits, loops and MIDI use |
+| Library | `scene_save`, `randomize`, `set_import`, `set_export` | Saves, variations and set transfers |
+
+The app groups rapid slider changes and skips automatic scene changes and individual beats. Custom events exclude filenames, scene and set names, device names, recorded content and audio samples.
+
 ## Apple TV
 
 The [native Metal app](apple-tv/) runs full screen on tvOS 16 or later. It opens on Helix Bloom the first time, then takes a fresh path through 30 flame families on each new launch. It runs offline and leaves the system screen saver settings alone.
