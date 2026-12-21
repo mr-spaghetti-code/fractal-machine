@@ -1,0 +1,30 @@
+.hero > div { container-type: inline-size; }
+.hero h1 { font-size: clamp(1.75rem, 9.9cqi, 3.4rem); }
+.flames {
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+.flames img { position: absolute; inset: 0; border: 0; }
+.flames a {
+  position: relative;
+  display: flex;
+  align-items: end;
+  text-decoration: none;
+  color: var(--paper);
+  background: linear-gradient(transparent 56%, rgb(0 0 0 / 78%));
+  padding: clamp(0.45rem, 1.15vw, 1rem);
+}
+.flames a:hover, .flames a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  color: var(--accent);
+}
+.flames span {
+  font: 500 clamp(0.64rem, 1vw, 0.85rem)/1.35 Jet, monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 4px black;
+}
+article ol + p { margin-top: 1em; }

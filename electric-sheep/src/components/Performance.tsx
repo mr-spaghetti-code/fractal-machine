@@ -237,7 +237,7 @@ export function Performance({ studio: s }: { studio: Studio }) {
       </div>
       <Rail studio={s} />
       <Rail studio={s} right />
-      <div className="performance-bottom">
+      <div className="performance-bottom" data-nosnippet="">
         <div className="title">
           <div>
             <span>{s.evolving ? 'GEN' : two(index + 1)}</span>

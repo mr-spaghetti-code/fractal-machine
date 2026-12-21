@@ -18,7 +18,7 @@ export function Mixer({ studio: s, cues }: Props) {
     }
   }, [s])
   return (
-    <section className="panel mixer" aria-label="Mixer">
+    <section className="panel mixer" data-nosnippet="" aria-label="Mixer">
       <div className="section-heading">
         <h2>
           <SlidersVertical />

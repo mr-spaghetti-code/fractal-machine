@@ -173,7 +173,7 @@ export function Controls({ studio: s }: { studio: Studio }) {
   const turn = (delta: number) =>
     s.edit({ palette: (scene.palette + delta + palettes.length) % palettes.length })
   return (
-    <section className="panel editor" aria-label={'Deck ' + (s.set.side ? 'B' : 'A') + ' editor'}>
+    <section className="panel editor" data-nosnippet="" aria-label={'Deck ' + (s.set.side ? 'B' : 'A') + ' editor'}>
       <div className="tabs">
         {banks.map(({ label, icon: Icon }, i) => (
           <button

@@ -27,7 +27,7 @@ export function Library({ studio: s }: { studio: Studio }) {
   const n = Math.min(count - 1, page)
   const side = s.set.side
   return (
-    <section className="panel library">
+    <section className="panel library" data-nosnippet="">
       <div className="section-heading">
         <div className="dock-tabs">
           <button aria-pressed={s.dock === 'scenes'} onClick={() => s.switchDock('scenes')}>

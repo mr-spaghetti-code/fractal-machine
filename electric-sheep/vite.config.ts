@@ -38,6 +38,7 @@ export default defineConfig({
         app: resolve('index.html'),
         demo: resolve('demo/index.html'),
         guide: resolve('guide/index.html'),
+        sheep: resolve('guide/electric-sheep-alternative/index.html'),
         music: resolve('guide/music-visualizer/index.html'),
         vj: resolve('guide/live-vj/index.html'),
       },

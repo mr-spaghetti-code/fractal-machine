@@ -304,13 +304,15 @@ export class Studio {
   private fade = { start: 0, from: 0, to: 1, beats: 8 }
   private next = 0
   constructor() {
-    // A shared performance can start on Filigree without replacing the
-    // saved decks. openingMix keeps them intact until the player takes over.
-    if (new URLSearchParams(location.search).has('filaments')) {
-      const [a, b] = evolutionPool(factory, [], 'filaments')
+    // Guide links can start on a named filament. Bare or unknown values
+    // retain the original Filigree opening. openingMix protects saved decks.
+    const filament = new URLSearchParams(location.search).get('filaments')
+    if (filament !== null) {
+      const pool = evolutionPool(factory, [], 'filaments')
+      const start = Math.max(0, pool.findIndex((scene) => scene.id === filament))
       this.set = {
         ...this.set,
-        deck: [a, b],
+        deck: [pool[start], pool[(start + 1) % pool.length]],
         side: 0,
         mix: 0,
         show: { ...this.set.show, collection: 'filaments' },

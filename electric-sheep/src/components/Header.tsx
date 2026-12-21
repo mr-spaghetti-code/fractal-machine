@@ -40,7 +40,7 @@ function Tempo({ studio: s }: { studio: Studio }) {
     }
   }, [s])
   return (
-    <div className="transport">
+    <div className="transport" data-nosnippet="">
       <button className="icon rewind" title="Rewind" aria-label="Rewind" onClick={() => s.rewind()}>
         <SkipBack size={16} fill="currentColor" />
       </button>
@@ -140,7 +140,7 @@ export function Header({ studio: s }: { studio: Studio }) {
         </button>
       </div>
       <Tempo studio={s} />
-      <div className="tools">
+      <div className="tools" data-nosnippet="">
         <button
           className={'control audio-btn ' + (s.audio.name ? 'on' : '')}
           aria-label="Audio input"

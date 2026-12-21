@@ -7,6 +7,7 @@
 - [Open Fractal Machine](https://www.fractalmachine.xyz/): The interactive app starts in silent Evolve mode. Press M to switch to Studio and ? for shortcuts.
 - [Watch the demo](https://www.fractalmachine.xyz/demo/): See the visual instrument and live controls in action.
 - [Fractal flames and ambient visuals](https://www.fractalmachine.xyz/guide/): Start an unattended sequence, shape a flame on a phone or desktop and explore how the particles morph.
+- [Electric Sheep alternative](https://www.fractalmachine.xyz/guide/electric-sheep-alternative/): Start one of four evolving flames, set up a full-screen browser screensaver and compare local rendering with the original collaborative project.
 - [Music visualizer](https://www.fractalmachine.xyz/guide/music-visualizer/): Analyze a local song, connect live audio, edit musical sections and adjust beat effects.
 - [Live VJ guide](https://www.fractalmachine.xyz/guide/live-vj/): Mix two decks, use local video, send a clean feed to a projector, map MIDI and record a set.
 

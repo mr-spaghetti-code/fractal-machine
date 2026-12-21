@@ -13,6 +13,7 @@ Fractal Machine starts that way, in silence. Leave it running and the controls f
 | Field guide | First steps |
 | --- | --- |
 | [Watch the flames](https://www.fractalmachine.xyz/guide/) | Open the browser app and let **Evolve** run. Move the pointer or touch the screen to bring the controls back. With reduced motion enabled, press Play to begin. |
+| [Electric Sheep alternative](https://www.fractalmachine.xyz/guide/electric-sheep-alternative/) | Pick one of four starting flames and set up a slow, full-screen sequence in your browser. |
 | [Visualize a song](https://www.fractalmachine.xyz/guide/music-visualizer/) | Drop in a local track and open **Score** to see the beat, energy and sections. Your files stay on your device. |
 | [Perform a live set](https://www.fractalmachine.xyz/guide/live-vj/) | Press **M** for Studio, **O** for a separate controller tab and **?** for shortcuts. |
 | [Run it on Apple TV](apple-tv/) | Build the native tvOS app in Xcode. Use the Siri Remote to travel between flames, change the pace or pause. |
@@ -88,7 +89,7 @@ The old online gallery, database routes, GIF export and camera tracking have bee
 
 ## Google Search
 
-The production build includes the public Search Console verification tag on the homepage when `GOOGLE_SITE_VERIFICATION` is set in Vercel. Keep this setting for ownership checks. The portable file omits the tag. The [sitemap](https://www.fractalmachine.xyz/sitemap.xml) lists the app, demo and three guides.
+The production build includes the public Search Console verification tag on the homepage when `GOOGLE_SITE_VERIFICATION` is set in Vercel. Keep this setting for ownership checks. The portable file omits the tag. The [sitemap](https://www.fractalmachine.xyz/sitemap.xml) lists the app, demo and four guides.
 
 ## Web analytics
 

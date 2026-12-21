@@ -281,7 +281,7 @@ export default function App({ remote }: { remote?: Studio }) {
               }}
               aria-label="Live fractal flame. Drag to bend light, scroll to zoom, shift-drag to orbit."
             />
-            <div className="monitor">
+            <div className="monitor" data-nosnippet="">
               <button
                 className={'touch-loop' + (s.gesture.state !== 'off' ? ' lit' : '')}
                 aria-label="Loop gesture"
@@ -408,16 +408,18 @@ export default function App({ remote }: { remote?: Studio }) {
             <div>
               <h2>Fractal Machine</h2>
               <p>
-                Watch evolving fractal flames respond to a song. The free browser visualizer lets you
-                mix two decks, project the visuals and record a live VJ set.
+                Inspired by the Electric Sheep screensaver, this free browser visualizer draws evolving
+                fractal flames in silence or to your music. Mix two decks, project the visuals and
+                record a live VJ set.
               </p>
               <nav aria-label="Explore Fractal Machine">
                 <a href={demoURL}>Watch the two-minute performance</a>
                 <a href={guideURL}>Explore fractal flames</a>
+                <a href={guideURL + 'electric-sheep-alternative/'}>Try a browser alternative to Electric Sheep</a>
                 <a href={guideURL + 'music-visualizer/'}>Visualize a song</a>
                 <a href={guideURL + 'live-vj/'}>Mix a live VJ set</a>
               </nav>
-              <small>{s.error}</small>
+              <small><span data-nosnippet="">{s.error}</span></small>
             </div>
           </section>
         )}
