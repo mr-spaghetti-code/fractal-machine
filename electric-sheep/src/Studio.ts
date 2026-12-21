@@ -388,7 +388,7 @@ export class Studio {
         this.notify()
         this.schedule()
       } catch (e) {
-        this.error = String(e)
+        this.error = e instanceof Error ? e.message : String(e)
         this.notify()
       }
     }

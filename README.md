@@ -84,7 +84,11 @@ Use **Output** to choose the resolution and optionally include connected audio. 
 
 Unattended evolution leaves your last manual deck mix intact on disk. The browser stores one versioned set with the two flame configurations, mixer settings, tempo, saved scenes, thumbnails, favorites, MIDI assignments, song-map edits, cue assignments and master effect levels. Reopen the same local file to recover its map. Matching uses a hash of the name, size and last modified time. Export it from the folder menu before opening another set or moving computers. The local audio, images, videos, live inputs and gesture loop are session-only. Keep original media with your set. The portable HTML contains the built-in performance, fonts, score and scene library.
 
-The old online gallery, database routes, GIF export and camera tracking have been retired. This build uses no accounts, backend or environment variables. Existing hosted data is untouched. Historical public scene URLs do not restore gallery records in this version.
+The old online gallery, database routes, GIF export and camera tracking have been retired. The instrument runs without accounts, a backend or environment variables. Existing hosted data is untouched. Historical public scene URLs do not restore gallery records in this version.
+
+## Google Search
+
+The production build includes the public Search Console verification tag on the homepage when `GOOGLE_SITE_VERIFICATION` is set in Vercel. Keep this setting for ownership checks. The portable file omits the tag. The [sitemap](https://www.fractalmachine.xyz/sitemap.xml) lists the app, demo and three guides.
 
 ## Web analytics
 

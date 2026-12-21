@@ -5,6 +5,7 @@ const dist = path.resolve('dist')
 const asset = async (file, type) =>
   'data:' + type + ';base64,' + (await readFile(path.join(dist, file))).toString('base64')
 let html = (await readFile(path.join(dist, 'index.html'), 'utf8'))
+  .replace(/<meta name="google-site-verification"[^>]*>/, '')
   .replace(/<script id="fm-google-tag">[\s\S]*?<\/script>/, '')
 if (html.includes('googletagmanager.com')) throw Error('The offline build must omit analytics')
 const jsPath = html.match(/<script[^>]+src="([^"]+)"/)[1]

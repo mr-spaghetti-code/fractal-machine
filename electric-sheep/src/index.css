@@ -1370,7 +1370,6 @@ input[type='range'] {
 }
 .learning,
 .blackout,
-.failure,
 .toast,
 .drop {
   position: fixed;
@@ -1402,7 +1401,49 @@ input[type='range'] {
   top: 10px;
   bottom: auto;
 }
-.failure,
+.failure {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: auto;
+  padding: 8vh 7vw;
+  display: grid;
+  align-items: center;
+  background: #060508;
+  font: 16px/1.55 Inter, sans-serif;
+  overflow-wrap: anywhere;
+}
+.failure img {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+  mask-image: linear-gradient(105deg, #0001 10%, #0004 50%, #000);
+}
+.failure > div {
+  position: relative;
+  max-width: 30rem;
+}
+.failure h2 {
+  font: 600 clamp(19px, 4vw, 30px)/1.2 var(--display);
+}
+.failure p, .failure nav, .failure small {
+  display: block;
+  margin-top: 1em;
+}
+.failure nav {
+  display: grid;
+  gap: 0.45em;
+}
+.failure a {
+  color: var(--a);
+  text-underline-offset: 0.2em;
+}
+.failure small {
+  color: var(--soft);
+}
 .drop {
   top: 46%;
   pointer-events: none;

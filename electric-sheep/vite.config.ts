@@ -7,6 +7,15 @@ export default defineConfig({
   plugins: [
     react(),
     {
+      name: 'search-console',
+      apply: 'build',
+      transformIndexHtml(_, { path }) {
+        const content = process.env.GOOGLE_SITE_VERIFICATION
+        if (!content || path !== '/index.html') return
+        return [{ tag: 'meta', attrs: { name: 'google-site-verification', content } }]
+      },
+    },
+    {
       name: 'production-analytics',
       apply: 'build',
       transformIndexHtml() {

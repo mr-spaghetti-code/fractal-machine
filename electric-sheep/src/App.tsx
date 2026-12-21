@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom'
+import { asset, demoURL, guideURL } from './assets'
 import { keyFx } from './show'
 import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react'
 import {
@@ -402,9 +403,23 @@ export default function App({ remote }: { remote?: Studio }) {
           </button>
         )}
         {s.error && (
-          <div className="failure" role="alert">
-            {s.error}
-          </div>
+          <section className="failure" role="alert">
+            <img src={asset('/scenes/helix-bloom.webp')} alt="" />
+            <div>
+              <h2>Fractal Machine</h2>
+              <p>
+                Watch evolving fractal flames respond to a song. The free browser visualizer lets you
+                mix two decks, project the visuals and record a live VJ set.
+              </p>
+              <nav aria-label="Explore Fractal Machine">
+                <a href={demoURL}>Watch the two-minute performance</a>
+                <a href={guideURL}>Explore fractal flames</a>
+                <a href={guideURL + 'music-visualizer/'}>Visualize a song</a>
+                <a href={guideURL + 'live-vj/'}>Mix a live VJ set</a>
+              </nav>
+              <small>{s.error}</small>
+            </div>
+          </section>
         )}
         {!!s.note && !s.panel && (
           <div className="toast" role="status">
