@@ -135,7 +135,7 @@ export function Header({ studio: s }: { studio: Studio }) {
           onClick={() => s.open('set')}
         >
           <Folder size={16} />
-          <span>{s.set.name}</span>
+          <span data-nosnippet="">{s.set.name}</span>
           <ChevronDown size={13} />
         </button>
       </div>

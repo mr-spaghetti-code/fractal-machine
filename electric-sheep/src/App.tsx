@@ -23,6 +23,9 @@ import { Dialog } from './components/Dialog'
 import { Studio } from './Studio'
 import { clamp, factory } from './scenes'
 
+const description =
+  'Watch fractal flames drift in silence or dance to your music. Fractal Machine is a free browser visualizer inspired by the Electric Sheep screensaver.'
+
 function useKeys(s: Studio, host: Window) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -280,7 +283,9 @@ export default function App({ remote }: { remote?: Studio }) {
                 if (split || document.fullscreenElement === e.currentTarget) s.fullscreen()
               }}
               aria-label="Live fractal flame. Drag to bend light, scroll to zoom, shift-drag to orbit."
-            />
+            >
+              {!s.error && description}
+            </canvas>
             <div className="monitor" data-nosnippet="">
               <button
                 className={'touch-loop' + (s.gesture.state !== 'off' ? ' lit' : '')}
@@ -345,25 +350,25 @@ export default function App({ remote }: { remote?: Studio }) {
               }}
             >
               <SlidersVertical />
-              Decks
+              <span data-nosnippet="">Decks</span>
             </button>
             <button
               aria-pressed={!s.phoneDecks && s.dock === 'scenes'}
               onClick={() => s.switchDock('scenes')}
             >
               <LayoutGrid />
-              Scenes
+              <span data-nosnippet="">Scenes</span>
             </button>
             <button
               aria-pressed={!s.phoneDecks && s.dock === 'score'}
               onClick={() => s.switchDock('score')}
             >
               <AudioLines />
-              Score
+              <span data-nosnippet="">Score</span>
             </button>
             <button aria-pressed={!s.phoneDecks && s.dock === 'fx'} onClick={() => s.switchDock('fx')}>
               <Sparkles />
-              Master FX
+              <span data-nosnippet="">Master FX</span>
             </button>
           </nav>
           <aside>
@@ -407,11 +412,7 @@ export default function App({ remote }: { remote?: Studio }) {
             <img src={asset('/scenes/helix-bloom.webp')} alt="" />
             <div>
               <h2>Fractal Machine</h2>
-              <p>
-                Inspired by the Electric Sheep screensaver, this free browser visualizer draws evolving
-                fractal flames in silence or to your music. Mix two decks, project the visuals and
-                record a live VJ set.
-              </p>
+              <p>{description}</p>
               <nav aria-label="Explore Fractal Machine">
                 <a href={demoURL}>Watch the two-minute performance</a>
                 <a href={guideURL}>Explore fractal flames</a>

@@ -187,7 +187,7 @@ export function Performance({ studio: s }: { studio: Studio }) {
   const title = s.frame.media[s.frame.mix < 0.5 ? 0 : 1]?.name ?? s.destination.name
   const two = (n: number) => String(n).padStart(2, '0')
   return (
-    <div className={'performance' + (s.hidden ? ' clean' : '')} inert={s.hidden}>
+    <div className={'performance' + (s.hidden ? ' clean' : '')} inert={s.hidden} data-nosnippet="">
       <div className="performance-top">
         <h1>
           <a href={guideURL} target="_blank" rel="noopener" title="Read the Fractal Machine field guide">
@@ -237,7 +237,7 @@ export function Performance({ studio: s }: { studio: Studio }) {
       </div>
       <Rail studio={s} />
       <Rail studio={s} right />
-      <div className="performance-bottom" data-nosnippet="">
+      <div className="performance-bottom">
         <div className="title">
           <div>
             <span>{s.evolving ? 'GEN' : two(index + 1)}</span>
